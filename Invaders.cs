@@ -13,7 +13,7 @@ class Game
     const int screenHeight = 900;
 
     Player player = new();
-    Enemey enemey1 = new();
+    Bullet b = new();
     public void Run()
     {
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
@@ -31,14 +31,14 @@ class Game
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Raylib.BLACK);
 
+        Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
         Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
-
-
-
+        
         Raylib.EndDrawing();
     }
     private void Update()
     {
         player.KeyboardInputs();
+        b.Shoot();
     }
 }

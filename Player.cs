@@ -1,7 +1,7 @@
 ﻿using Raylib_CsLo;
 using System;
 using System.Numerics;
-public class Player
+class Player
 {	
 	public float speed = 5f;
     public Rectangle player_rectangle;
@@ -25,17 +25,18 @@ public class Player
         {
             pos.X -= speed;
         }
-
-        if (Raylib.IsKeyReleased(KeyboardKey.KEY_SPACE))
-        {
-            Bullet bullet = new();
-            Raylib.DrawRectangleV(pos,new Vector2(3,8), Raylib.RED);
-            bullet.pos.Y += speed;
-        }
     }
 }
-public class Bullet
+class Bullet
 {
-    public float speed = -10f;
-    public Vector2 pos;
+    public float speed = -15f;
+    public Vector2 pos = new(800, 400);
+    public Vector2 size = new(4, 12);
+    public void Shoot()
+    {
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE))
+        {
+            pos.Y += speed;
+        }
+    }
 }
