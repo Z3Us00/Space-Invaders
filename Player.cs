@@ -3,40 +3,48 @@ using System;
 using System.Numerics;
 class Player
 {	
-	public float speed = 5f;
+	public float player_speed = 5f;
     public Rectangle player_rectangle;
-	public Vector2 pos = new(780,800);
-    public Vector2 size = new(40, 40);
+	public Vector2 player_pos = new(780,800);
+    public Vector2 player_size = new(40, 40);
     public void KeyboardInputs()
     {
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_W))
-        {
-            pos.Y -= speed;
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_W)){
+            player_pos.Y -= player_speed;
         }
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_S))
-        {
-            pos.Y += speed;
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_S)){
+            player_pos.Y += player_speed;
         }
         if (Raylib.IsKeyDown(KeyboardKey.KEY_D))
         {
-            pos.X += speed;
+            player_pos.X += player_speed;
         }
         if (Raylib.IsKeyDown(KeyboardKey.KEY_A))
         {
-            pos.X -= speed;
+            player_pos.X -= player_speed;
         }
     }
 }
 class Bullet
 {
-    public float speed = -15f;
-    public Vector2 pos = new(800, 400);
-    public Vector2 size = new(4, 12);
+    public float bullet_speed = -15f;
+    public Vector2 bullet_pos = new(800, 400);
+    public Vector2 bullet_size = new(4, 12);
+    public bool bulletTrigger = false;
+    public void BulletPos (Vector2 pos) {  bullet_pos = pos; }
     public void Shoot()
     {
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE))
+        if(Raylib.IsKeyDown(KeyboardKey.KEY_SPACE))
         {
-            pos.Y += speed;
+            bulletTrigger = true;
+        }
+        if (bulletTrigger)
+        {
+            bullet_pos.Y += bullet_speed;
+            if (bullet_pos.Y < 0) 
+            {
+                bullet_pos = player_pos;
+                bulletTrigger = false; }
         }
     }
 }

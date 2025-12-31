@@ -12,7 +12,7 @@ class Game
     const int screenWidth = 1600;
     const int screenHeight = 900;
 
-    Player player = new();
+    Player p = new();
     Bullet b = new();
     public void Run()
     {
@@ -31,14 +31,14 @@ class Game
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Raylib.BLACK);
 
-        Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
-        Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
+        Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.RED);
+        Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
         
         Raylib.EndDrawing();
     }
     private void Update()
     {
-        player.KeyboardInputs();
+        p.KeyboardInputs();
         b.Shoot();
     }
 }
