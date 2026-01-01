@@ -1,4 +1,5 @@
 ﻿using Raylib_CsLo;
+using System.Numerics;
 public class Program
 {
     public static void Main(string[] args)
@@ -40,6 +41,6 @@ class Game
     {
         p.KeyboardInputs();
         b.Shoot();
-        b.BulletPos(p.player_pos);
+        b.BulletPos(p.player_pos + new Vector2(18,0));
     }
 }
