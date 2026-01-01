@@ -40,5 +40,6 @@ class Game
     {
         p.KeyboardInputs();
         b.Shoot();
+        b.BulletPos(p.player_pos);
     }
 }
