@@ -46,7 +46,6 @@ class Bullet
             bullet_pos.Y += bullet_speed;
             if (bullet_pos.Y < 0) //Place holder for, if bullet collides with enemy
             {
-                // make bullet return to player
                 bulletTrigger = false; }
         }
     }

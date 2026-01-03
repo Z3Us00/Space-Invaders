@@ -15,6 +15,7 @@ class Game
 
     Player p = new();
     Bullet b = new();
+    Enemey enemy = new();
     public void Run()
     {
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
@@ -34,12 +35,14 @@ class Game
 
         Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.RED);
         Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
+        Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
         
         Raylib.EndDrawing();
     }
     private void Update()
     {
         p.KeyboardInputs();
+
         b.Shoot();
         b.BulletPos(p.player_pos + new Vector2(18,0));
     }
