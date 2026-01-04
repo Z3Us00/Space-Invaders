@@ -45,5 +45,6 @@ class Game
 
         b.Shoot();
         b.BulletPos(p.player_pos + new Vector2(18,0));
+        enemy.EnemeyMoveLoop();
     }
 }
