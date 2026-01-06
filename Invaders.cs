@@ -14,8 +14,9 @@ class Game
     const int screenHeight = 900;
 
     Player p = new();
-    Bullet b = new();
-    Enemey enemy = new();
+    Bullet p_b = new();
+    Enemy e = new();
+    Bullet e_b = new();
     public void Run()
     {
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
@@ -33,18 +34,24 @@ class Game
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Raylib.BLACK);
 
-        Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.RED);
+
+        Raylib.DrawRectangleV(p_b.bullet_pos, p_b.bullet_size, Raylib.RED);
         Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
-        Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
-        
+
+        Raylib.DrawRectangleV(e.enemy_pos, e.enemy_size, Raylib.YELLOW);
+        Raylib.DrawRectangleV(e_b.bullet_pos, e_b.bullet_size, Raylib.ORANGE);
+
         Raylib.EndDrawing();
     }
     private void Update()
     {
         p.KeyboardInputs();
 
-        b.Shoot();
-        b.BulletPos(p.player_pos + new Vector2(18,0));
-        enemy.EnemeyMoveLoop();
+        p_b.Shoot();
+        p_b.BulletPos(p.player_pos + new Vector2(18,0));
+        
+        e.EnemeyMoveLoop();
+        e.CheckCollision(p_b);
+        e.EnemeyShootLoop(e_b);
     }
 }

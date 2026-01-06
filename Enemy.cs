@@ -1,39 +1,56 @@
 ﻿using Raylib_CsLo;
 using System;
-using System.Drawing;
+using System.ComponentModel.Design;
+using System.Diagnostics;
 using System.Numerics;
 
-public class Enemey
+public class Enemy
 {
-	public float speed = 3f;
-    public Vector2 pos = new(800,40);
-    public Vector2 size = new(40,40);
-    public bool isEnemey = true;
+    public Rectangle enemyRectangle;
+    public float speed = 3f;
+
+    public Vector2 enemy_pos = new(800,40);
+    public Vector2 enemy_size = new(40,40);
+
+    public bool isEnemy = true;
     public bool Direction = true; //true = right, fale = left
     public void EnemeyMoveLoop()
     {
-
-        while (isEnemey)
+        if (!isEnemy)
         {
-            if(pos.X < 1510 && Direction)
+            return;
+        }
+            if(enemy_pos.X < 1510 && Direction)
             {
-                pos.X += speed;
-                if (pos.X > 1510)
+                enemy_pos.X += speed;
+                if (enemy_pos.X > 1510)
                 {
                     Direction = false;
-                    Console.WriteLine(Direction);
                 }
-            }
-            
-            if (pos.X > 50 && !Direction)
+            }            
+            if (enemy_pos.X > 50 && !Direction)
             {
-                pos.X -= speed;
-                if (pos.X < 50)
+                enemy_pos.X -= speed;
+                if (enemy_pos.X < 50)
                 {
                     Direction = true;
                 }
             }
+    }
+    public void CheckCollision(Bullet b)
+    {
+        b.bulletRectangle = new(b.bullet_pos.X, b.bullet_pos.Y, b.bullet_size.X, b.bullet_size.Y);
+        enemyRectangle = new(enemy_pos.X, enemy_pos.Y, enemy_size.X, enemy_size.Y);
+
+        if (Raylib.CheckCollisionRecs(enemyRectangle,b.bulletRectangle))
+        {
+            b.bulletTrigger = false;
+            isEnemy = false;
         }
+    }
+    public void EnemeyShootLoop(Bullet b)
+    {
+
     }
 }
 
