@@ -13,29 +13,29 @@ public class Enemy
     public Vector2 enemy_size = new(40,40);
 
     public bool isEnemy = true;
-    public bool Direction = true; //true = right, fale = left
     public void EnemeyMoveLoop()
     {
-        if (!isEnemy)
+        //true = right, fale = left
+        bool Direction = true; 
+
+        if (!isEnemy) {return;}
+
+        if(enemy_pos.X < 1510 && Direction)
         {
-            return;
-        }
-            if(enemy_pos.X < 1510 && Direction)
+            enemy_pos.X += speed;
+            if (enemy_pos.X > 1510)
             {
-                enemy_pos.X += speed;
-                if (enemy_pos.X > 1510)
-                {
-                    Direction = false;
-                }
-            }            
-            if (enemy_pos.X > 50 && !Direction)
-            {
-                enemy_pos.X -= speed;
-                if (enemy_pos.X < 50)
-                {
-                    Direction = true;
-                }
+                Direction = false;
             }
+        }            
+        if (enemy_pos.X > 50 && !Direction)
+        {
+            enemy_pos.X -= speed;
+            if (enemy_pos.X < 50)
+            {
+                Direction = true;
+            }
+        }
     }
     public void CheckCollision(Bullet b)
     {
@@ -50,7 +50,15 @@ public class Enemy
     }
     public void EnemeyShootLoop(Bullet b)
     {
+        if (!isEnemy) {return;}
+        if(b.bullet_pos.Y > 900) { b.bulletTrigger = false; }
 
+        b.bulletTrigger = true;
+
+        if(b.bullet_pos.Y < 900 && b.bulletTrigger) {
+            b.bullet_pos.Y -= b.bullet_speed;
+        }
+        else { b.bulletTrigger = false; }
     }
 }
 

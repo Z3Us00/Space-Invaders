@@ -15,6 +15,7 @@ class Game
 
     Player p = new();
     Bullet p_b = new();
+
     Enemy e = new();
     Bullet e_b = new();
     public void Run()
@@ -38,8 +39,8 @@ class Game
         Raylib.DrawRectangleV(p_b.bullet_pos, p_b.bullet_size, Raylib.RED);
         Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
 
-        Raylib.DrawRectangleV(e.enemy_pos, e.enemy_size, Raylib.YELLOW);
         Raylib.DrawRectangleV(e_b.bullet_pos, e_b.bullet_size, Raylib.ORANGE);
+        Raylib.DrawRectangleV(e.enemy_pos, e.enemy_size, Raylib.YELLOW);
 
         Raylib.EndDrawing();
     }
@@ -53,5 +54,7 @@ class Game
         e.EnemeyMoveLoop();
         e.CheckCollision(p_b);
         e.EnemeyShootLoop(e_b);
+        
+        e_b.BulletPos(e.enemy_pos + new Vector2(18,0));
     }
 }
