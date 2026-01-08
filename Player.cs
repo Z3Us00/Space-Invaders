@@ -8,6 +8,13 @@ class Player
 	
     public Vector2 player_pos = new(780,800);
     public Vector2 player_size = new(40, 40);
+
+    public void PlayerParams(float speed, Vector2 pos, Vector2 size)
+    {
+        player_speed = speed;
+        player_pos = pos;
+        player_size = size;
+    }
     public void KeyboardInputs()
     {
         if (Raylib.IsKeyDown(KeyboardKey.KEY_W)){
@@ -23,6 +30,17 @@ class Player
         if (Raylib.IsKeyDown(KeyboardKey.KEY_A))
         {
             player_pos.X -= player_speed;
+        }
+    }
+    public void PlayerCollisions(Bullet b)
+    {
+        b.bulletRectangle = new(b.bullet_pos.X, b.bullet_pos.Y, b.bullet_size.X, b.bullet_size.Y);
+        player_rectangle = new(player_pos.X,player_pos.Y, player_size.X, player_size.Y);
+
+        if (Raylib.CheckCollisionRecs(player_rectangle, b.bulletRectangle))
+        {
+            Console.WriteLine("yes");
+            b.bulletTrigger = false;
         }
     }
 }

@@ -13,11 +13,11 @@ public class Enemy
     public Vector2 enemy_size = new(40,40);
 
     public bool isEnemy = true;
+    //true = right, fale = left
+    public bool Direction = true;
     public void EnemeyMoveLoop()
     {
-        //true = right, fale = left
-        bool Direction = true; 
-
+        
         if (!isEnemy) {return;}
 
         if(enemy_pos.X < 1510 && Direction)
@@ -37,7 +37,7 @@ public class Enemy
             }
         }
     }
-    public void CheckCollision(Bullet b)
+    public void EnemyCollisions(Bullet b)
     {
         b.bulletRectangle = new(b.bullet_pos.X, b.bullet_pos.Y, b.bullet_size.X, b.bullet_size.Y);
         enemyRectangle = new(enemy_pos.X, enemy_pos.Y, enemy_size.X, enemy_size.Y);

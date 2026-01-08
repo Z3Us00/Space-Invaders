@@ -14,12 +14,16 @@ class Game
     const int screenHeight = 900;
 
     Player p = new();
+    Player shield = new();
     Bullet p_b = new();
 
     Enemy e = new();
     Bullet e_b = new();
     public void Run()
     {
+        p.PlayerParams(5,  new(780, 800), new(40, 40));
+        shield.PlayerParams(5, new(770, 775), new(60,8));
+
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
         Raylib.SetTargetFPS(60);
 
@@ -35,11 +39,13 @@ class Game
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Raylib.BLACK);
 
-
+        //Bullets
         Raylib.DrawRectangleV(p_b.bullet_pos, p_b.bullet_size, Raylib.RED);
-        Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
-
         Raylib.DrawRectangleV(e_b.bullet_pos, e_b.bullet_size, Raylib.ORANGE);
+
+        //Rectangles
+        Raylib.DrawRectangleV(shield.player_pos, shield.player_size, Raylib.BLUE);
+        Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
         Raylib.DrawRectangleV(e.enemy_pos, e.enemy_size, Raylib.YELLOW);
 
         Raylib.EndDrawing();
@@ -47,14 +53,17 @@ class Game
     private void Update()
     {
         p.KeyboardInputs();
+        shield.KeyboardInputs();
+
+        p.PlayerCollisions(e_b);
+        e_b.BulletPos(e.enemy_pos + new Vector2(18, 0));
 
         p_b.Shoot();
         p_b.BulletPos(p.player_pos + new Vector2(18,0));
         
         e.EnemeyMoveLoop();
-        e.CheckCollision(p_b);
+        e.EnemyCollisions(p_b);
         e.EnemeyShootLoop(e_b);
         
-        e_b.BulletPos(e.enemy_pos + new Vector2(18,0));
     }
 }
