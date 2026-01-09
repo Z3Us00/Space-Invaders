@@ -31,7 +31,7 @@ public class Enemy
         if (enemy_pos.X > 50 && !Direction)
         {
             enemy_pos.X -= speed;
-            if (enemy_pos.X < 50)
+            if (enemy_pos.X < 51)
             {
                 Direction = true;
             }
@@ -51,6 +51,7 @@ public class Enemy
     public void EnemeyShootLoop(Bullet b)
     {
         if (!isEnemy) {return;}
+        //bounds check
         if(b.bullet_pos.Y > 900) { b.bulletTrigger = false; }
 
         b.bulletTrigger = true;

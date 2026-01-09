@@ -39,7 +39,6 @@ class Player
 
         if (Raylib.CheckCollisionRecs(player_rectangle, b.bulletRectangle))
         {
-            Console.WriteLine("yes");
             b.bulletTrigger = false;
         }
     }

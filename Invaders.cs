@@ -56,6 +56,7 @@ class Game
         shield.KeyboardInputs();
 
         p.PlayerCollisions(e_b);
+        shield.PlayerCollisions(e_b);
         e_b.BulletPos(e.enemy_pos + new Vector2(18, 0));
 
         p_b.Shoot();
