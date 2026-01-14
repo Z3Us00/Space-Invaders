@@ -6,7 +6,7 @@ using System.Numerics;
 
 public class Enemy
 {
-    public Rectangle enemyRectangle;
+    public Rectangle rectangle;
     public float speed = 3f;
 
     public Vector2 enemy_pos = new(800,40);
@@ -17,7 +17,6 @@ public class Enemy
     public bool Direction = true;
     public void EnemeyMoveLoop()
     {
-        
         if (!isEnemy) {return;}
 
         if(enemy_pos.X < 1510 && Direction)
@@ -37,23 +36,12 @@ public class Enemy
             }
         }
     }
-    public void EnemyCollisions(Bullet b)
-    {
-        b.bulletRectangle = new(b.bullet_pos.X, b.bullet_pos.Y, b.bullet_size.X, b.bullet_size.Y);
-        enemyRectangle = new(enemy_pos.X, enemy_pos.Y, enemy_size.X, enemy_size.Y);
-
-        if (Raylib.CheckCollisionRecs(enemyRectangle,b.bulletRectangle))
-        {
-            b.bulletTrigger = false;
-            isEnemy = false;
-        }
-    }
     public void EnemeyShootLoop(Bullet b)
     {
         if (!isEnemy) {return;}
+
         //bounds check
         if(b.bullet_pos.Y > 900) { b.bulletTrigger = false; }
-
         b.bulletTrigger = true;
 
         if(b.bullet_pos.Y < 900 && b.bulletTrigger) {

@@ -5,7 +5,7 @@ using System.Numerics;
 public class Bullet
 {
     public float bullet_speed = -15f;
-    public Rectangle bulletRectangle;
+    public Rectangle rectangle;
 
     public Vector2 bullet_pos;
     public Vector2 bullet_size = new(4, 12);
