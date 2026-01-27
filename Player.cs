@@ -5,7 +5,8 @@ class Player
 {	
 	public float player_speed = 5f;
     public Rectangle rectangle;
-	
+    public int PendingList { get; set; }
+
     public Vector2 player_pos = new(780,800);
     public Vector2 player_size = new(40, 40);
 
@@ -30,6 +31,11 @@ class Player
         if (Raylib.IsKeyDown(KeyboardKey.KEY_A))
         {
             player_pos.X -= player_speed;
+        }
+
+        if(Raylib.IsKeyPressed(KeyboardKey.KEY_SPACE))
+        {
+            PendingList++;
         }
     }
 }

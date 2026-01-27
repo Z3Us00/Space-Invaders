@@ -36,9 +36,9 @@ public class Enemy
             }
         }
     }
-    public void EnemeyShootLoop(Bullet b)
+    public void EnemeyShootLoop()
     {
-        if (!isEnemy) {return;}
+        /*if (!isEnemy) {return;}
 
         //bounds check
         if(b.bullet_pos.Y > 900) { b.bulletTrigger = false; }
@@ -47,7 +47,7 @@ public class Enemy
         if(b.bullet_pos.Y < 900 && b.bulletTrigger) {
             b.bullet_pos.Y -= b.bullet_speed;
         }
-        else { b.bulletTrigger = false; }
+        else { b.bulletTrigger = false; }*/
     }
 }
 
