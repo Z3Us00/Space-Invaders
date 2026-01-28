@@ -68,19 +68,22 @@ class Game
     }
     public void Bullets()
     {
-        if(p.PendingList < 1) { return; }
-        Console.WriteLine(bulletList.Count);
-        for (int i = 0; i < p.PendingList; i++) {
-            bulletList.Add(new Bullet());
-            bulletList[i].BulletPos(p.player_pos);
-        }
-        p.PendingList = 0;
+        
     }
     public void BulletUpdate()
     {
+        for (int i = 0; i < p.PendingList; i++)
+        {
+            bulletList.Add(new Bullet());
+            bulletList[i].BulletPos(p.player_pos + new Vector2(18, 0));
+        }
+        p.PendingList = 0;
+
         List<Bullet> toDeleteBullets = new List<Bullet>();
+
         foreach (Bullet b in bulletList) {
             b.bullet_pos.Y += b.bullet_speed;
+            
             if (b.bullet_pos.Y < 0) {
                 toDeleteBullets.Add(b);
             }
