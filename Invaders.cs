@@ -18,16 +18,23 @@ class Game
     const int screenWidth = 1600;
     const int screenHeight = 900;
 
-    Player p = new();
-    Player shield = new();
+    Player p = new()
+    {
+        player_speed = 5, 
+        player_pos = new(780, 800),
+        player_size = new(40, 40)
+    };
+    Player shield = new()
+    {
+        player_speed = 5,
+        player_pos = new(770, 775),
+        player_size = new(60,8)
+    };
 
     Enemy e = new();
     //sBullet e_b = new();
     public void Run()
     {
-        p.PlayerParams(5,  new(780, 800), new(40, 40));
-        shield.PlayerParams(5, new(770, 775), new(60,8));
-
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
         Raylib.SetTargetFPS(60);
 
@@ -35,7 +42,6 @@ class Game
         {
             Update();
             Draw();
-            Bullets();
         }
         Raylib.CloseWindow();
     }
@@ -51,7 +57,7 @@ class Game
             Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.YELLOW);
         }
         //Rectangles
-        //Raylib.DrawRectangleV(shield.player_pos, shield.player_size, Raylib.BLUE);
+        Raylib.DrawRectangleV(shield.player_pos, shield.player_size, Raylib.BLUE);
         Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
         //Raylib.DrawRectangleV(e.enemy_pos, e.enemy_size, Raylib.YELLOW);
 
@@ -60,34 +66,28 @@ class Game
     private void Update()
     {
         p.KeyboardInputs();
+        shield.KeyboardInputs();
 
         BulletUpdate();
-        //shield.KeyboardInputs();
+
         //e.EnemeyShootLoop(e_b);
         //Collisions
     }
-    public void Bullets()
-    {
-        
-    }
     public void BulletUpdate()
     {
-        for (int i = 0; i < p.PendingList; i++)
-        {
-            bulletList.Add(new Bullet());
-            bulletList[i].BulletPos(p.player_pos + new Vector2(18, 0));
+        if(p.PendingList > 0){
+            bulletList.Add(new Bullet { bullet_pos = p.player_pos + new Vector2(18,0)});
+            p.PendingList--;
         }
-        p.PendingList = 0;
-
-        List<Bullet> toDeleteBullets = new List<Bullet>();
+        List<Bullet> toDelete = new List<Bullet>();
 
         foreach (Bullet b in bulletList) {
             b.bullet_pos.Y += b.bullet_speed;
-            
+
             if (b.bullet_pos.Y < 0) {
-                toDeleteBullets.Add(b);
+                toDelete.Add(b);
             }
         }
-        foreach (Bullet b in toDeleteBullets) { bulletList.Remove(b); }
+        foreach (Bullet b in toDelete) { bulletList.Remove(b); }
     }
 }

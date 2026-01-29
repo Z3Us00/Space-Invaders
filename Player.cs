@@ -33,7 +33,7 @@ class Player
             player_pos.X -= player_speed;
         }
 
-        if(Raylib.IsKeyPressed(KeyboardKey.KEY_SPACE))
+        if(Raylib.IsKeyDown(KeyboardKey.KEY_SPACE))
         {
             PendingList++;
         }

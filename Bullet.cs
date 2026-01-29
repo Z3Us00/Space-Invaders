@@ -9,9 +9,4 @@ public class Bullet
 
     public Vector2 bullet_pos;
     public Vector2 bullet_size = new(4, 12);
-
-    public void BulletPos(Vector2 pos)
-    {
-         bullet_pos = pos;    
-    }
 }
