@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography.X509Certificates;
 public class Program
 {
     public static void Main(string[] args)
@@ -14,7 +16,6 @@ public class Program
 class Game
 {
     List<Bullet> bulletList = new List<Bullet>();
-
     const int screenWidth = 1600;
     const int screenHeight = 900;
 
@@ -75,12 +76,16 @@ class Game
     }
     public void BulletUpdate()
     {
-        if(p.PendingList > 0){
-            bulletList.Add(new Bullet { bullet_pos = p.player_pos + new Vector2(18,0)});
-            p.PendingList--;
-        }
-        List<Bullet> toDelete = new List<Bullet>();
+        
 
+       if (p.PendingList > 0)
+       {
+            bulletList.Add(new Bullet { bullet_pos = p.player_pos + new Vector2(18, 0) });
+            p.PendingList--;
+       }
+
+
+        List<Bullet> toDelete = new List<Bullet>();
         foreach (Bullet b in bulletList) {
             b.bullet_pos.Y += b.bullet_speed;
 
