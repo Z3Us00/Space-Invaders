@@ -17,8 +17,6 @@ public class Enemy
     public bool Direction = true;
     public void EnemeyMoveLoop()
     {
-        if (!isEnemy) {return;}
-
         if(enemy_pos.X < 1510 && Direction)
         {
             enemy_pos.X += speed;
