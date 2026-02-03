@@ -29,7 +29,6 @@ class Player
         }
 
         Utils.CoolDown(ref timeAmount);
-
         if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && timeAmount <= 0)
         {
             PendingList++;

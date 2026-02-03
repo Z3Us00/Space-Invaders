@@ -15,20 +15,20 @@ public class Program
 }
 class Game
 {
-    List<Bullet> bulletList = new List<Bullet>();
+    List<Bullet> enemyBullets = new List<Bullet>();
+    List<Bullet> playerBullets = new List<Bullet>();
     List<Bullet> toDelete = new List<Bullet>();
 
     const int screenWidth = 1600;
     const int screenHeight = 900;
+    float cooldown;
 
-    Player p = new()
-    {
+    Player p = new(){
         speed = 5, 
         player_pos = new(780, 800),
         player_size = new(40, 40)
     };
-    Player shield = new()
-    {
+    Player shield = new(){
         speed = 5,
         player_pos = new(770, 775),
         player_size = new(60,8)
@@ -54,15 +54,21 @@ class Game
         Raylib.ClearBackground(Raylib.BLACK);
 
         //Bullets
-        foreach (Bullet b in bulletList)
+        foreach (Bullet b in playerBullets)
         {
             Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.YELLOW);
         }
+        
+        foreach (Bullet b in enemyBullets)
+        {
+            Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.RED);
+        }
+
         //Rectangles
         Raylib.DrawRectangleV(shield.player_pos, shield.player_size, Raylib.BLUE);
         Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
-
-        if (e.isEnemy) {
+        if (e.isEnemy)
+        {
             Raylib.DrawRectangleV(e.enemy_pos, e.enemy_size, Raylib.YELLOW);
         }
         Raylib.EndDrawing();
@@ -72,15 +78,16 @@ class Game
         p.KeyboardInputs();
         shield.KeyboardInputs();
 
-        BulletUpdate();
+        PlayerBullets();
         BulletCollisions();
 
-        e.EnemeyMoveLoop();
+        //e.EnemeyMoveLoop();
+        EnemyBulletLoop();
     }
     public void BulletCollisions()
     {
         e.rectangle = new(e.enemy_pos.X, e.enemy_pos.Y,e.enemy_size.X,e.enemy_size.Y);
-        foreach (Bullet b in bulletList)
+        foreach (Bullet b in playerBullets)
         {
             b.rectangle = new(b.bullet_pos.X, b.bullet_pos.Y, b.bullet_size.X, b.bullet_pos.X);
             bool overlap = Raylib.CheckCollisionRecs(b.rectangle, e.rectangle);
@@ -91,17 +98,35 @@ class Game
             }
         }
     }
-    public void BulletUpdate()
+    public void PlayerBullets()
     {
         if (p.PendingList > 0)
         {
-            bulletList.Add(new Bullet { bullet_pos = p.player_pos + new Vector2(18, 0) });
+            playerBullets.Add(new Bullet { bullet_pos = p.player_pos + new Vector2(18, 0) });
             p.PendingList--;
         }
-        foreach (Bullet b in bulletList) {
-            b.bullet_pos.Y += b.bullet_speed;
-
-            if (b.bullet_pos.Y < 0) {
+        BulletMove(0, -1, playerBullets);
+    }
+    public void EnemyBulletLoop()
+    {
+        Utils.CoolDown(ref cooldown);
+        
+        if (cooldown <= 0) {
+            enemyBullets.Add(new Bullet { bullet_pos = e.enemy_pos + new Vector2(18, 0) });
+            cooldown = 5f;
+        }
+        BulletMove(900, 1, enemyBullets);
+    }
+    //deleteRange = pos bullet gets deleted.
+    //dir = negative or positive integer to change direction.
+    //bulletlist = which list does this take effect in
+    public void BulletMove(int deleteRange, int dir, List<Bullet> bulletList)
+    {
+        foreach (Bullet b in bulletList)
+        {
+            b.bullet_pos.Y += b.bullet_speed * dir;
+            if (b.bullet_pos.Y < deleteRange)
+            {
                 toDelete.Add(b);
             }
         }
@@ -116,7 +141,6 @@ public class Utils
         {
             time -= 0.1f;
         }
-
         return time;
     }
 }

@@ -14,7 +14,7 @@ public class Enemy
 
     public bool isEnemy = true;
     //true = right, fale = left
-    public bool Direction = true;
+    private bool Direction = true;
     public void EnemeyMoveLoop()
     {
         if(enemy_pos.X < 1510 && Direction)
@@ -33,19 +33,6 @@ public class Enemy
                 Direction = true;
             }
         }
-    }
-    public void EnemeyShootLoop()
-    {
-        /*if (!isEnemy) {return;}
-
-        //bounds check
-        if(b.bullet_pos.Y > 900) { b.bulletTrigger = false; }
-        b.bulletTrigger = true;
-
-        if(b.bullet_pos.Y < 900 && b.bulletTrigger) {
-            b.bullet_pos.Y -= b.bullet_speed;
-        }
-        else { b.bulletTrigger = false; }*/
     }
 }
 
