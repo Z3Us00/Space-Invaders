@@ -1,4 +1,5 @@
 ﻿using Raylib_CsLo;
+using Raylib_CsLo.InternalHelpers;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
@@ -17,24 +18,21 @@ class Game
 {
     List<Bullet> enemyBullets = new List<Bullet>();
     List<Bullet> playerBullets = new List<Bullet>();
-    List<Bullet> toDelete = new List<Bullet>();
 
     const int screenWidth = 1600;
     const int screenHeight = 900;
-    float cooldown;
 
-    Player p = new(){
+    Player player = new(){
         speed = 5, 
-        player_pos = new(780, 800),
-        player_size = new(40, 40)
+        pos = new(780, 800),
+        size = new(40, 40)
     };
     Player shield = new(){
         speed = 5,
-        player_pos = new(770, 775),
-        player_size = new(60,8)
+        pos = new(770, 775),
+        size = new(60,8)
     };
-
-    Enemy e = new();
+    Enemy enemy = new();
     //sBullet e_b = new();
     public void Run()
     {
@@ -59,78 +57,43 @@ class Game
             Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.YELLOW);
         }
         
-        foreach (Bullet b in enemyBullets)
-        {
+        foreach (Bullet b in enemyBullets){
             Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.RED);
         }
-
         //Rectangles
-        Raylib.DrawRectangleV(shield.player_pos, shield.player_size, Raylib.BLUE);
-        Raylib.DrawRectangleV(p.player_pos, p.player_size, Raylib.DARKBLUE);
-        if (e.isEnemy)
-        {
-            Raylib.DrawRectangleV(e.enemy_pos, e.enemy_size, Raylib.YELLOW);
-        }
+        Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);    
+        Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
+        Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
+        
         Raylib.EndDrawing();
     }
     private void Update()
     {
-        p.KeyboardInputs();
+        player.KeyboardInputs();
         shield.KeyboardInputs();
 
-        PlayerBullets();
-        BulletCollisions();
+        if (player.CanShoot()){
+            playerBullets.Add(player.CreateBullet());
+        }
 
-        //e.EnemeyMoveLoop();
-        EnemyBulletLoop();
-    }
-    public void BulletCollisions()
-    {
-        e.rectangle = new(e.enemy_pos.X, e.enemy_pos.Y,e.enemy_size.X,e.enemy_size.Y);
-        foreach (Bullet b in playerBullets)
-        {
-            b.rectangle = new(b.bullet_pos.X, b.bullet_pos.Y, b.bullet_size.X, b.bullet_pos.X);
-            bool overlap = Raylib.CheckCollisionRecs(b.rectangle, e.rectangle);
-            if (overlap)
-            {
-                toDelete.Add(b);
-                e.isEnemy = false;
-            }
+        if (enemy.CanShoot()) { 
+            enemyBullets.Add(enemy.CreateBullet());
         }
-    }
-    public void PlayerBullets()
-    {
-        if (p.PendingList > 0)
-        {
-            playerBullets.Add(new Bullet { bullet_pos = p.player_pos + new Vector2(18, 0) });
-            p.PendingList--;
+
+        foreach (Bullet b in playerBullets) {
+            b.Move(-1, 0);
+            b.CheckCollision(enemy.rect);
         }
-        BulletMove(0, -1, playerBullets);
-    }
-    public void EnemyBulletLoop()
-    {
-        Utils.CoolDown(ref cooldown);
-        
-        if (cooldown <= 0) {
-            enemyBullets.Add(new Bullet { bullet_pos = e.enemy_pos + new Vector2(18, 0) });
-            cooldown = 5f;
+
+        foreach (Bullet b in enemyBullets) { 
+            b.Move(1, screenHeight);
+            b.CheckCollision(player.rect);
+            b.CheckCollision(shield.rect);
+
         }
-        BulletMove(900, 1, enemyBullets);
-    }
-    //deleteRange = pos bullet gets deleted.
-    //dir = negative or positive integer to change direction.
-    //bulletlist = which list does this take effect in
-    public void BulletMove(int deleteRange, int dir, List<Bullet> bulletList)
-    {
-        foreach (Bullet b in bulletList)
-        {
-            b.bullet_pos.Y += b.bullet_speed * dir;
-            if (b.bullet_pos.Y < deleteRange)
-            {
-                toDelete.Add(b);
-            }
-        }
-        foreach (Bullet b in toDelete) { bulletList.Remove(b); }
+
+        playerBullets.RemoveAll(b => !b.isBullet);
+        enemyBullets.RemoveAll(b => !b.isBullet);  
     }
 }
 public class Utils

@@ -6,33 +6,59 @@ using System.Numerics;
 
 public class Enemy
 {
-    public Rectangle rectangle;
-    public float speed = 3f;
-
-    public Vector2 enemy_pos = new(800,40);
-    public Vector2 enemy_size = new(40,40);
-
+    public Vector2 pos = new(800, 40);
+    public Vector2 size = new(40, 40);
+    public Rectangle rect { 
+        get { return new Rectangle(
+            pos.Y,
+            pos.X, 
+            size.Y, 
+            size.X); } 
+    }
     public bool isEnemy = true;
-    //true = right, fale = left
     private bool Direction = true;
-    public void EnemeyMoveLoop()
+
+    public float speed = 3f;
+    float fireRate = 10f;
+
+    public List<Enemy> enemies = new List<Enemy>();
+    public void EnemyMoveLoop()
     {
-        if(enemy_pos.X < 1510 && Direction)
+        if(pos.X < 1510 && Direction)
         {
-            enemy_pos.X += speed;
-            if (enemy_pos.X > 1510)
+            pos.X += speed;
+            if (pos.X > 1510)
             {
                 Direction = false;
             }
         }            
-        if (enemy_pos.X > 50 && !Direction)
+        if (pos.X > 50 && !Direction)
         {
-            enemy_pos.X -= speed;
-            if (enemy_pos.X < 51)
+            pos.X -= speed;
+            if (pos.X < 51)
             {
                 Direction = true;
             }
         }
+    }
+    public bool CanShoot()
+    {
+        Utils.CoolDown(ref fireRate);
+        if (fireRate <= 0)
+        {
+            fireRate = 5f;
+            return true;
+        }
+        return false;
+    }
+    public Bullet CreateBullet()
+    {
+        return new Bullet
+        {
+            bullet_pos = pos + new Vector2(18, 0),
+            bullet_size = new(4, 12),
+            bullet_speed = 10
+        };
     }
 }
 
