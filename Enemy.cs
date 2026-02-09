@@ -55,9 +55,9 @@ public class Enemy
     {
         return new Bullet
         {
-            bullet_pos = pos + new Vector2(18, 0),
-            bullet_size = new(4, 12),
-            bullet_speed = 10
+            pos = pos + new Vector2(18, 0),
+            size = new(4, 12),
+            speed = 10
         };
     }
 }

@@ -4,29 +4,33 @@ using System.Numerics;
 
 public class Bullet
 {
-    public Vector2 bullet_pos;
-    public Vector2 bullet_size;    
+    public Vector2 pos;
+    public Vector2 size;
+    public Vector2 direction;
     public Rectangle rect{
-        get { return new Rectangle(bullet_pos.Y, bullet_pos.X, bullet_size.Y, bullet_size.X); }   
+        get { return new Rectangle(pos.Y, pos.X, size.Y, size.X); }   
     }
     public bool isBullet = true;
-    public float bullet_speed;
+    public float speed;
     public void Move(int dir, int screenEdge)
     {
-        bullet_pos.Y += bullet_speed * dir;
-        if((dir > 0 && bullet_pos.Y >= screenEdge) || (dir < 0 && bullet_pos.Y <= screenEdge))
+        pos.Y += speed * dir;
+        if((dir > 0 && pos.Y >= screenEdge) || (dir < 0 && pos.Y <= screenEdge))
         {
             isBullet = false;
         }
     }
     public bool CheckCollision(Rectangle target)
     {
-        if (Raylib.CheckCollisionRecs(rect, target)) {
+        if (Raylib.CheckCollisionRecs(rect, target)) 
+        {
             isBullet = false;
         }
-        else { 
-            isBullet = true; 
-        }
         return isBullet;
+    }
+    public void Reactivate(Vector2 startpos)
+    {
+        this.pos = startpos;
+        this.isBullet = true;
     }
 }

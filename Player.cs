@@ -37,7 +37,7 @@ class Player
         if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0)
         {
             PendingList++;
-            fireRate = 5f;
+            fireRate = 2f;
         }
     }
     public bool CanShoot()
@@ -52,9 +52,9 @@ class Player
     {
         return new Bullet
         {
-            bullet_pos = pos + new Vector2(18, 0),
-            bullet_size = new(4, 12),
-            bullet_speed = 15
+            pos = pos + new Vector2(18, 0),
+            size = new(4, 12),
+            speed = 15,
         };
     }
 }

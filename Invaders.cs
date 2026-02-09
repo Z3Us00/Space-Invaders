@@ -54,11 +54,11 @@ class Game
         //Bullets
         foreach (Bullet b in playerBullets)
         {
-            Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.YELLOW);
+            Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
         }
         
         foreach (Bullet b in enemyBullets){
-            Raylib.DrawRectangleV(b.bullet_pos, b.bullet_size, Raylib.RED);
+            Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
         }
         //Rectangles
         Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);    
@@ -72,12 +72,24 @@ class Game
         player.KeyboardInputs();
         shield.KeyboardInputs();
 
+        Bullet a = playerBullets.FirstOrDefault(bullet => !bullet.isBullet);
+        Bullet c = enemyBullets.FirstOrDefault(bullet => !bullet.isBullet);
         if (player.CanShoot()){
-            playerBullets.Add(player.CreateBullet());
+            if (a == null)
+            {
+                a = player.CreateBullet();
+                playerBullets.Add(a);
+            }
+            a.Reactivate(player.pos + new Vector2(18, 0));
         }
 
-        if (enemy.CanShoot()) { 
-            enemyBullets.Add(enemy.CreateBullet());
+        if (enemy.CanShoot()) {
+            if (c == null)
+            {
+                c = player.CreateBullet();
+                enemyBullets.Add(c);
+            }
+            c.Reactivate(enemy.pos + new Vector2(18, enemy.size.X));
         }
 
         foreach (Bullet b in playerBullets) {
@@ -89,11 +101,7 @@ class Game
             b.Move(1, screenHeight);
             b.CheckCollision(player.rect);
             b.CheckCollision(shield.rect);
-
         }
-
-        playerBullets.RemoveAll(b => !b.isBullet);
-        enemyBullets.RemoveAll(b => !b.isBullet);  
     }
 }
 public class Utils
