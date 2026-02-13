@@ -25,12 +25,14 @@ public class Bullet
         if (Raylib.CheckCollisionRecs(rect, target)) 
         {
             isBullet = false;
+            pos = new Vector2(0, 0);
+            return true;
         }
-        return isBullet;
+        return false;
     }
     public void Reactivate(Vector2 startpos)
     {
         this.pos = startpos;
         this.isBullet = true;
-    }
+    }   
 }

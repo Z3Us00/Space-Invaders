@@ -3,11 +3,12 @@ using System;
 using System.ComponentModel.Design;
 using System.Diagnostics;
 using System.Numerics;
+using System.Security.Cryptography.X509Certificates;
 
-public class Enemy
+public class Enemy()
 {
-    public Vector2 pos = new(800, 40);
-    public Vector2 size = new(40, 40);
+    public Vector2 pos;
+    public Vector2 size;
     public Rectangle rect { 
         get { return new Rectangle(
             pos.Y,
@@ -16,31 +17,11 @@ public class Enemy
             size.X); } 
     }
     public bool isEnemy = true;
-    private bool Direction = true;
+    public bool hasFlippedRight = false;
+    public bool hasFlippedLeft = true;
 
-    public float speed = 3f;
+    public float speed = 4f;
     float fireRate = 10f;
-
-    public List<Enemy> enemies = new List<Enemy>();
-    public void EnemyMoveLoop()
-    {
-        if(pos.X < 1510 && Direction)
-        {
-            pos.X += speed;
-            if (pos.X > 1510)
-            {
-                Direction = false;
-            }
-        }            
-        if (pos.X > 50 && !Direction)
-        {
-            pos.X -= speed;
-            if (pos.X < 51)
-            {
-                Direction = true;
-            }
-        }
-    }
     public bool CanShoot()
     {
         Utils.CoolDown(ref fireRate);
@@ -60,5 +41,82 @@ public class Enemy
             speed = 10
         };
     }
+}
+class EnemyFormation
+{
+    public List<Enemy> enemies = new List<Enemy>();
+
+    int rows = 1;
+    int cols = 2;
+
+    int placeX = 0;
+    int placeY = 40;
+
+    int spaceBetween = 40;
+    int enemySize = 40;
+
+    public void Formation()
+    {
+        for (int row = 0; row <= rows; row++)
+        {
+            placeX = 0;
+            for (int col = 0; col <= cols; col++)
+            {
+                Vector2 place = new Vector2(placeX, placeY);
+                enemies.Add(new Enemy()
+                {
+                    pos = place,
+                    size = new(40, 40),
+                    //each object have rectangles
+                });
+                placeX += enemySize + spaceBetween;
+            }
+            placeY += spaceBetween + enemySize;
+        }
+
+    }
+    public bool LeftCollision()
+    {
+        
+        var leftedge = enemies.Min(enemy => enemy.pos.X);
+        bool collision = false;
+        
+        if(leftedge < 0){
+            placeX = 0;
+            collision = true;
+        }
+        return collision;
+    }
+    public bool RightCollision()
+    {
+        var rightedsge = enemies.Max(enemy => enemy.pos.X + enemy.size.X);
+        bool collision = false;
+
+        if (rightedsge > 1600){
+            placeX = 1600 - enemySize;
+            collision = true;
+        }
+        return collision;
+    }
+    public void Move()
+    {
+        foreach (Enemy enemy in enemies)
+        {
+            if (!enemy.isEnemy) { return; }
+
+            enemy.pos.X += enemy.speed;
+            if (RightCollision() && !enemy.hasFlippedRight){
+                enemy.speed *= -1;
+                enemy.hasFlippedRight = true;
+                enemy.hasFlippedLeft = false;
+            }
+            if(LeftCollision() && !enemy.hasFlippedLeft){
+                enemy.speed *= -1;
+                enemy.hasFlippedRight = false;
+                enemy.hasFlippedLeft = true;
+            }
+        }
+    }
+
 }
 

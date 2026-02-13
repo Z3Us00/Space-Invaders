@@ -54,7 +54,7 @@ class Player
         {
             pos = pos + new Vector2(18, 0),
             size = new(4, 12),
-            speed = 15,
+            speed = 10,
         };
     }
 }
