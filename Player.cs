@@ -15,30 +15,21 @@ class Player
 
     public float speed = 5f;
     private float fireRate;
-
     public void KeyboardInputs()
     {
         if (Raylib.IsKeyDown(KeyboardKey.KEY_W)){
-            pos.Y -= speed;
-        }
+            pos.Y -= speed;}
         if (Raylib.IsKeyDown(KeyboardKey.KEY_S)){
-            pos.Y += speed;
-        }
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_D))
-        {
-            pos.X += speed;
-        }
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_A))
-        {
-            pos.X -= speed;
-        }
+            pos.Y += speed;}
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_D)){
+            pos.X += speed;}
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_A)){
+            pos.X -= speed;}
 
         Utils.CoolDown(ref fireRate);
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0)
-        {
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0){
             PendingList++;
-            fireRate = 2f;
-        }
+            fireRate = 2f;}
     }
     public bool CanShoot()
     {
@@ -48,13 +39,32 @@ class Player
         }
         return false;
     }
-    public Bullet CreateBullet()
+    public Bullet CreateBullet(float bulletpos)
     {
         return new Bullet
         {
-            pos = pos + new Vector2(18, 0),
+            pos = new(pos.X + bulletpos,pos.Y), 
             size = new(4, 12),
             speed = 10,
         };
+    }
+    public float[] BulletOffsets()
+    {
+        int bulletamount = 1; // Max 3
+        float[] offsets = { };
+
+        if (bulletamount == 1)
+        {
+            return offsets = new float[] { 18 };
+        }
+        else if (bulletamount == 2)
+        {
+            return offsets = new float[] { 12, 24 };
+        }
+        else if (bulletamount == 2)
+        {
+            return offsets = new float[] { 12, 18, 24 };
+        }
+        else { Console.WriteLine("int bulletamount invalid amount in bullet.cs"); return offsets; }
     }
 }

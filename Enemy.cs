@@ -9,17 +9,16 @@ public class Enemy()
 {
     public Vector2 pos;
     public Vector2 size;
-    public Rectangle rect { 
-        get { return new Rectangle(
+    public Rectangle Rect{
+        get{ return new Rectangle(
             pos.Y,
-            pos.X, 
-            size.Y, 
-            size.X); } 
+            pos.X,
+            size.Y,
+            size.X);
+        }
+        set { Rectangle Rect = value; }
     }
     public bool isEnemy = true;
-    public bool hasFlippedRight = false;
-    public bool hasFlippedLeft = true;
-
     public float speed = 4f;
     float fireRate = 10f;
     public bool CanShoot()
@@ -44,9 +43,12 @@ public class Enemy()
 }
 class EnemyFormation
 {
+    public bool hasFlippedRight = false;
+    public bool hasFlippedLeft = true;
+
     public List<Enemy> enemies = new List<Enemy>();
 
-    int rows = 1;
+    int rows = 2;
     int cols = 2;
 
     int placeX = 0;
@@ -57,23 +59,21 @@ class EnemyFormation
 
     public void Formation()
     {
-        for (int row = 0; row <= rows; row++)
+        for (int row = 0; row < rows; row++)
         {
             placeX = 0;
-            for (int col = 0; col <= cols; col++)
+            for (int col = 0; col < cols; col++)
             {
                 Vector2 place = new Vector2(placeX, placeY);
-                enemies.Add(new Enemy()
-                {
+                enemies.Add(new Enemy(){
                     pos = place,
-                    size = new(40, 40),
-                    //each object have rectangles
+                    size = new(enemySize, enemySize),
+                    Rect = new Rectangle(placeX, placeY, enemySize, enemySize)
                 });
                 placeX += enemySize + spaceBetween;
             }
             placeY += spaceBetween + enemySize;
         }
-
     }
     public bool LeftCollision()
     {
@@ -102,21 +102,18 @@ class EnemyFormation
     {
         foreach (Enemy enemy in enemies)
         {
-            if (!enemy.isEnemy) { return; }
-
             enemy.pos.X += enemy.speed;
-            if (RightCollision() && !enemy.hasFlippedRight){
+            if (RightCollision() && !hasFlippedRight){ // Flag turns per enemy instead of formation
                 enemy.speed *= -1;
-                enemy.hasFlippedRight = true;
-                enemy.hasFlippedLeft = false;
+                hasFlippedRight = true;
+                hasFlippedLeft = false;
             }
-            if(LeftCollision() && !enemy.hasFlippedLeft){
+            if(LeftCollision() && !hasFlippedLeft){
                 enemy.speed *= -1;
-                enemy.hasFlippedRight = false;
-                enemy.hasFlippedLeft = true;
+                hasFlippedRight = false;
+                hasFlippedLeft = true;
             }
         }
     }
-
 }
 

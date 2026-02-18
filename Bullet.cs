@@ -34,5 +34,6 @@ public class Bullet
     {
         this.pos = startpos;
         this.isBullet = true;
-    }   
+    }
 }
+

@@ -23,7 +23,6 @@ class Game
     const int screenWidth = 1600;
     const int screenHeight = 900;
 
-
     Player player = new()
     {
         speed = 5,
@@ -37,7 +36,6 @@ class Game
         size = new(60, 8)
     };
     EnemyFormation formation = new();
-    //sBullet e_b = new();
     public void Run()
     {
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
@@ -71,11 +69,9 @@ class Game
         Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
         foreach (Enemy enemy in formation.enemies)
         {
-            //if (!enemy.isEnemy) { continue; }
+            if (!enemy.isEnemy) { continue; }
             Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
         }
-        
-
         Raylib.EndDrawing();
     }
     private void Update()
@@ -85,6 +81,11 @@ class Game
         HandleBullets();
         formation.Move();
 
+        //If all enemies die game resets
+        if (formation.enemies.All(enemy => !enemy.isEnemy))
+        {
+            GameReset();
+        }
     }
     void HandleInputs()
     {
@@ -93,41 +94,44 @@ class Game
     }
     void HandleShooting()
     {
-        Bullet a = playerBullets.FirstOrDefault(bullet => !bullet.isBullet);
-        Bullet b = enemyBullets.FirstOrDefault(Bullet => !Bullet.isBullet);
-
-        Vector2 offset = new(18, 0);
         if (player.CanShoot())
         {
-            if (a == null)
+            float[] bulletOffsets = player.BulletOffsets();
+            foreach (float pos in bulletOffsets)
             {
-                a = player.CreateBullet();
-                playerBullets.Add(a);
+                Bullet a = playerBullets.FirstOrDefault(bullet => !bullet.isBullet);
+                if (a == null)
+                {
+                    a = player.CreateBullet(pos);
+                    playerBullets.Add(a);
+                }
+                a.Reactivate(new(player.pos.X + pos, player.pos.Y));
             }
-            a.Reactivate(player.pos + offset);
         }
-        //if (enemy.CanShoot())
+        foreach (Enemy e in formation.enemies)
         {
-            if (b == null)
+            /*if (e.CanShoot())
             {
-                //b = enemy.CreateBullet();
-                //enemyBullets.Add(b);
-            }
-            //b.Reactivate(enemy.pos + offset);
+                Bullet b = enemyBullets.FirstOrDefault(Bullet => !Bullet.isBullet);
+                if(b == null)
+                {
+                    b = e.CreateBullet();
+                    enemyBullets.Add(b);
+                }
+                b.Reactivate(e.pos);
+            }*/
         }
-    }
+    }        
     void HandleBullets()
     {
         foreach (Bullet b in playerBullets)
         {
             if (!b.isBullet) { continue; }
-
             b.Move(-1, 0);
             for(int i = 0; i < formation.enemies.Count; i++)
             {
                 if (!formation.enemies[i].isEnemy) { continue; }
-
-                if (b.CheckCollision(formation.enemies[i].rect))
+                if (b.CheckCollision(formation.enemies[i].Rect))
                 {
                     formation.enemies[i].isEnemy = false;
                     break;
@@ -142,7 +146,16 @@ class Game
             b.CheckCollision(shield.rect);
         }
     }
+    void GameReset()
+    {
+        player.pos = new(780, 800);
+        shield.pos = new(770, 775);
+        formation.enemies.Clear();
+        formation.Formation();
+        Console.WriteLine("Game reset!");
+    }
 }
+    
 public class Utils
 {
     public static float CoolDown(ref float time)
