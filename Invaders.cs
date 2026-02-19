@@ -35,6 +35,7 @@ class Game
         pos = new(770, 775),
         size = new(60, 8)
     };
+    ScoreManager scoreManager = new();
     EnemyFormation formation = new();
     public void Run()
     {
@@ -53,7 +54,7 @@ class Game
     {
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Raylib.BLACK);
-
+        Raylib.DrawText(scoreManager.TotalScore().ToString(), 1500, 830, 50,Raylib.WHITE);
         //Bullets
         foreach (Bullet b in playerBullets){
             if (!b.isBullet) { continue; }
@@ -128,17 +129,16 @@ class Game
         {
             if (!b.isBullet) { continue; }
             b.Move(-1, 0);
-            for(int i = 0; i < formation.enemies.Count; i++)
+            foreach(Enemy enemy in formation.enemies)
             {
-                if (!formation.enemies[i].isEnemy) { continue; }
-                if (b.CheckCollision(formation.enemies[i].Rect))
+                if (!enemy.isEnemy) { continue; }
+                if (b.CheckCollision(enemy.Rect))
                 {
-                    formation.enemies[i].isEnemy = false;
+                    enemy.Die(scoreManager);
                     break;
                 }
             }
         }
-
         foreach (Bullet b in enemyBullets)
         {
             b.Move(1, screenHeight);
@@ -165,5 +165,18 @@ public class Utils
             time -= 0.1f;
         }
         return time;
+    }
+}
+
+public class ScoreManager
+{
+    int totalScore = 0;
+    public int TotalScore()
+    {
+        return totalScore;
+    }
+    public void AddScore(int addScore)
+    {
+        totalScore += addScore;
     }
 }

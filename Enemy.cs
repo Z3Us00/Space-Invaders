@@ -19,6 +19,9 @@ public class Enemy()
         set { Rectangle Rect = value; }
     }
     public bool isEnemy = true;
+    public bool hasFlippedRight = false;
+    public bool hasFlippedLeft = true;
+
     public float speed = 4f;
     float fireRate = 10f;
     public bool CanShoot()
@@ -40,12 +43,14 @@ public class Enemy()
             speed = 10
         };
     }
+    public void Die(ScoreManager sm)
+    {
+        isEnemy = true;
+        sm.AddScore(100);
+    }
 }
 class EnemyFormation
 {
-    public bool hasFlippedRight = false;
-    public bool hasFlippedLeft = true;
-
     public List<Enemy> enemies = new List<Enemy>();
 
     int rows = 2;
@@ -65,7 +70,8 @@ class EnemyFormation
             for (int col = 0; col < cols; col++)
             {
                 Vector2 place = new Vector2(placeX, placeY);
-                enemies.Add(new Enemy(){
+                enemies.Add(new Enemy()
+                {
                     pos = place,
                     size = new(enemySize, enemySize),
                     Rect = new Rectangle(placeX, placeY, enemySize, enemySize)
@@ -77,11 +83,11 @@ class EnemyFormation
     }
     public bool LeftCollision()
     {
-        
+
         var leftedge = enemies.Min(enemy => enemy.pos.X);
         bool collision = false;
-        
-        if(leftedge < 0){
+
+        if (leftedge < 0) {
             placeX = 0;
             collision = true;
         }
@@ -91,8 +97,7 @@ class EnemyFormation
     {
         var rightedsge = enemies.Max(enemy => enemy.pos.X + enemy.size.X);
         bool collision = false;
-
-        if (rightedsge > 1600){
+        if (rightedsge > 1600) {
             placeX = 1600 - enemySize;
             collision = true;
         }
@@ -103,15 +108,15 @@ class EnemyFormation
         foreach (Enemy enemy in enemies)
         {
             enemy.pos.X += enemy.speed;
-            if (RightCollision() && !hasFlippedRight){ // Flag turns per enemy instead of formation
+            if (RightCollision() && !enemy.hasFlippedRight) {
                 enemy.speed *= -1;
-                hasFlippedRight = true;
-                hasFlippedLeft = false;
+                enemy.hasFlippedRight = true;
+                enemy.hasFlippedLeft = false;
             }
-            if(LeftCollision() && !hasFlippedLeft){
+            if (LeftCollision() && !enemy.hasFlippedLeft) {
                 enemy.speed *= -1;
-                hasFlippedRight = false;
-                hasFlippedLeft = true;
+                enemy.hasFlippedRight = false;
+                enemy.hasFlippedLeft = true;
             }
         }
     }

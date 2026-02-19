@@ -52,7 +52,7 @@ class Player
     {
         int bulletamount = 1; // Max 3
         float[] offsets = { };
-
+ 
         if (bulletamount == 1)
         {
             return offsets = new float[] { 18 };
