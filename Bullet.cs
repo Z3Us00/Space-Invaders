@@ -1,6 +1,7 @@
 ﻿using Raylib_CsLo;
 using System;
 using System.Numerics;
+using System.Reflection.Metadata.Ecma335;
 
 public class Bullet
 {
@@ -14,6 +15,8 @@ public class Bullet
     public float speed;
     public void Move(int dir, int screenEdge)
     {
+        if (!isBullet)
+            return;
         pos.Y += speed * dir;
         if((dir > 0 && pos.Y >= screenEdge) || (dir < 0 && pos.Y <= screenEdge))
         {

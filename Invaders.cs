@@ -18,7 +18,6 @@ public class Program
 class Game
 {
     List<Bullet> enemyBullets = new List<Bullet>();
-    List<Bullet> playerBullets = new List<Bullet>();
 
     const int screenWidth = 1600;
     const int screenHeight = 900;
@@ -56,7 +55,7 @@ class Game
         Raylib.ClearBackground(Raylib.BLACK);
         Raylib.DrawText(scoreManager.TotalScore().ToString(), 1500, 830, 50,Raylib.WHITE);
         //Bullets
-        foreach (Bullet b in playerBullets){
+        foreach (Bullet b in player.playerBullets){
             if (!b.isBullet) { continue; }
             Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
         }
@@ -77,63 +76,39 @@ class Game
     }
     private void Update()
     {
-        HandleInputs();
-        HandleShooting();
-        HandleBullets();
+        PlayerInputs();
+        player.Shoot();
+
+        HandleBullets();      
         formation.Move();
+        EnemyShooting();
+        
 
         //If all enemies die game resets
-        if (formation.enemies.All(enemy => !enemy.isEnemy))
-        {
-            GameReset();
-        }
+        if (formation.enemies.All(enemy => !enemy.isEnemy)) { GameReset(); }
     }
-    void HandleInputs()
+    void PlayerInputs()
     {
         player.KeyboardInputs();
         shield.KeyboardInputs();
     }
-    void HandleShooting()
+    void EnemyShooting()
     {
-        if (player.CanShoot())
-        {
-            float[] bulletOffsets = player.BulletOffsets();
-            foreach (float pos in bulletOffsets)
-            {
-                Bullet a = playerBullets.FirstOrDefault(bullet => !bullet.isBullet);
-                if (a == null)
-                {
-                    a = player.CreateBullet(pos);
-                    playerBullets.Add(a);
-                }
-                a.Reactivate(new(player.pos.X + pos, player.pos.Y));
-            }
-        }
-        foreach (Enemy e in formation.enemies)
-        {
-            /*if (e.CanShoot())
-            {
-                Bullet b = enemyBullets.FirstOrDefault(Bullet => !Bullet.isBullet);
-                if(b == null)
-                {
-                    b = e.CreateBullet();
-                    enemyBullets.Add(b);
-                }
-                b.Reactivate(e.pos);
-            }*/
+        foreach (Enemy enemy in formation.enemies){
+            if(!enemy.CanShoot()) { return; }
+            Bullet bullet = enemy.CreateBullet();
+            bullet.Reactivate(new(enemy.pos.X+18, enemy.pos.Y+28));
         }
     }        
     void HandleBullets()
     {
-        foreach (Bullet b in playerBullets)
+        foreach (Bullet b in player.playerBullets)
         {
-            if (!b.isBullet) { continue; }
             b.Move(-1, 0);
             foreach(Enemy enemy in formation.enemies)
             {
                 if (!enemy.isEnemy) { continue; }
-                if (b.CheckCollision(enemy.Rect))
-                {
+                if (b.CheckCollision(enemy.Rect)){
                     enemy.Die(scoreManager);
                     break;
                 }
@@ -171,12 +146,19 @@ public class Utils
 public class ScoreManager
 {
     int totalScore = 0;
+    int addScore = 100;
+    float multiplier = 1.0f;
     public int TotalScore()
     {
         return totalScore;
     }
-    public void AddScore(int addScore)
+    public void AddScore()
     {
-        totalScore += addScore;
+        
+        totalScore += addScore; 
+    }
+    public float Multiplier() {
+        multiplier += 0.1f;
+        return multiplier;
     }
 }

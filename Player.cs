@@ -10,6 +10,7 @@ class Player
             return new Rectangle(pos.Y, pos.X, size.Y, size.X); 
         }
     }
+    public List<Bullet> playerBullets = new List<Bullet>();
     public bool isActive = true;
     private int PendingList { get; set; }
 
@@ -31,6 +32,15 @@ class Player
             PendingList++;
             fireRate = 2f;}
     }
+    public void Shoot()
+    {
+        if(!CanShoot()) { return; }
+        foreach (float offset in BulletOffsets())
+        {
+            Bullet bullet = GetOrCreateBullet(offset);
+            bullet.Reactivate(new(pos.X + offset, pos.Y));
+        }
+    }
     public bool CanShoot()
     {
         if(PendingList > 0) {
@@ -39,7 +49,7 @@ class Player
         }
         return false;
     }
-    public Bullet CreateBullet(float bulletpos)
+    Bullet CreateBullet(float bulletpos)
     {
         return new Bullet
         {
@@ -47,6 +57,16 @@ class Player
             size = new(4, 12),
             speed = 10,
         };
+    }
+    Bullet GetOrCreateBullet(float offset)
+    {
+        Bullet bullet = playerBullets.FirstOrDefault(bullet => !bullet.isBullet);
+        if(bullet == null)
+        {
+            bullet = CreateBullet(offset);
+            playerBullets.Add(bullet);
+        }
+        return bullet;
     }
     public float[] BulletOffsets()
     {

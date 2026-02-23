@@ -45,8 +45,11 @@ public class Enemy()
     }
     public void Die(ScoreManager sm)
     {
-        isEnemy = true;
-        sm.AddScore(100);
+        float timer = 2;
+        isEnemy = false;
+        sm.AddScore(); 
+        Utils.CoolDown(ref timer);
+        sm.Multiplier();
     }
 }
 class EnemyFormation
@@ -64,6 +67,7 @@ class EnemyFormation
 
     public void Formation()
     {
+        placeY = 40;
         for (int row = 0; row < rows; row++)
         {
             placeX = 0;
@@ -83,7 +87,6 @@ class EnemyFormation
     }
     public bool LeftCollision()
     {
-
         var leftedge = enemies.Min(enemy => enemy.pos.X);
         bool collision = false;
 
@@ -107,6 +110,8 @@ class EnemyFormation
     {
         foreach (Enemy enemy in enemies)
         {
+            if(!enemy.isEnemy) continue;
+
             enemy.pos.X += enemy.speed;
             if (RightCollision() && !enemy.hasFlippedRight) {
                 enemy.speed *= -1;
