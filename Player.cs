@@ -27,7 +27,7 @@ class Player
         if (Raylib.IsKeyDown(KeyboardKey.KEY_A)){
             pos.X -= speed;}
 
-        Utils.CoolDown(ref fireRate);
+        Utils.Timer(ref fireRate);
         if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0){
             PendingList++;
             fireRate = 2f;}
@@ -35,13 +35,13 @@ class Player
     public void Shoot()
     {
         if(!CanShoot()) { return; }
-        foreach (float offset in BulletOffsets())
+        foreach (float offset in GetBulletPositions())
         {
             Bullet bullet = GetOrCreateBullet(offset);
             bullet.Reactivate(new(pos.X + offset, pos.Y));
         }
     }
-    public bool CanShoot()
+    bool CanShoot()
     {
         if(PendingList > 0) {
             PendingList = 0;
@@ -49,26 +49,24 @@ class Player
         }
         return false;
     }
-    Bullet CreateBullet(float bulletpos)
-    {
+    Bullet CreateBullet(float offset){
         return new Bullet
         {
-            pos = new(pos.X + bulletpos,pos.Y), 
+            pos = new(pos.X + offset, pos.Y), 
             size = new(4, 12),
             speed = 10,
         };
     }
-    Bullet GetOrCreateBullet(float offset)
-    {
+    Bullet GetOrCreateBullet(float pos) {
         Bullet bullet = playerBullets.FirstOrDefault(bullet => !bullet.isBullet);
         if(bullet == null)
         {
-            bullet = CreateBullet(offset);
+            bullet = CreateBullet(pos);
             playerBullets.Add(bullet);
         }
         return bullet;
     }
-    public float[] BulletOffsets()
+    float[] GetBulletPositions()
     {
         int bulletamount = 1; // Max 3
         float[] offsets = { };

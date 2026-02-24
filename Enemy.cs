@@ -2,6 +2,7 @@
 using System;
 using System.ComponentModel.Design;
 using System.Diagnostics;
+using System.Net.Http.Headers;
 using System.Numerics;
 using System.Security.Cryptography.X509Certificates;
 
@@ -18,15 +19,22 @@ public class Enemy()
         }
         set { Rectangle Rect = value; }
     }
-    public bool isEnemy = true;
+    public List<Bullet> enemyBullets = new List<Bullet>();
+    public bool isEnemy = true; 
     public bool hasFlippedRight = false;
     public bool hasFlippedLeft = true;
 
     public float speed = 4f;
     float fireRate = 10f;
-    public bool CanShoot()
+    public void Shoot()
     {
-        Utils.CoolDown(ref fireRate);
+        if (!isEnemy) { return; }
+        if(!CanShoot()) { return; }
+        Bullet bullet = GetOrCreateBullet();
+        bullet.Reactivate(new(pos.X+18, pos.Y+28));
+    }
+    public bool CanShoot(){
+        Utils.Timer(ref fireRate);
         if (fireRate <= 0)
         {
             fireRate = 5f;
@@ -34,8 +42,7 @@ public class Enemy()
         }
         return false;
     }
-    public Bullet CreateBullet()
-    {
+    Bullet CreateBullet(){
         return new Bullet
         {
             pos = pos + new Vector2(18, 0),
@@ -43,13 +50,20 @@ public class Enemy()
             speed = 10
         };
     }
-    public void Die(ScoreManager sm)
+    Bullet GetOrCreateBullet()
     {
-        float timer = 2;
+        Bullet bullet = enemyBullets.FirstOrDefault(bullet => !bullet.isBullet);
+        if (bullet == null)
+        {
+            bullet = CreateBullet();
+            enemyBullets.Add(bullet);
+        }
+        return bullet;
+    }
+    public void Die()
+    {
+        ScoreManager.Instance.OnEnemyDie();
         isEnemy = false;
-        sm.AddScore(); 
-        Utils.CoolDown(ref timer);
-        sm.Multiplier();
     }
 }
 class EnemyFormation
@@ -85,7 +99,7 @@ class EnemyFormation
             placeY += spaceBetween + enemySize;
         }
     }
-    public bool LeftCollision()
+    bool LeftCollision()
     {
         var leftedge = enemies.Min(enemy => enemy.pos.X);
         bool collision = false;
@@ -96,7 +110,7 @@ class EnemyFormation
         }
         return collision;
     }
-    public bool RightCollision()
+    bool RightCollision()
     {
         var rightedsge = enemies.Max(enemy => enemy.pos.X + enemy.size.X);
         bool collision = false;
@@ -111,7 +125,6 @@ class EnemyFormation
         foreach (Enemy enemy in enemies)
         {
             if(!enemy.isEnemy) continue;
-
             enemy.pos.X += enemy.speed;
             if (RightCollision() && !enemy.hasFlippedRight) {
                 enemy.speed *= -1;

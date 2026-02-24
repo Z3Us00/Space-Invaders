@@ -17,11 +17,8 @@ public class Program
 }
 class Game
 {
-    List<Bullet> enemyBullets = new List<Bullet>();
-
     const int screenWidth = 1600;
     const int screenHeight = 900;
-
     Player player = new()
     {
         speed = 5,
@@ -34,7 +31,6 @@ class Game
         pos = new(770, 775),
         size = new(60, 8)
     };
-    ScoreManager scoreManager = new();
     EnemyFormation formation = new();
     public void Run()
     {
@@ -53,15 +49,19 @@ class Game
     {
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Raylib.BLACK);
-        Raylib.DrawText(scoreManager.TotalScore().ToString(), 1500, 830, 50,Raylib.WHITE);
+        //Score
+        Raylib.DrawText(ScoreManager.Instance.TotalScore().ToString(), 1500, 830, 50,Raylib.WHITE);
+        
         //Bullets
         foreach (Bullet b in player.playerBullets){
             if (!b.isBullet) { continue; }
             Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
         }
-        foreach (Bullet b in enemyBullets){
-            if (!b.isBullet) { continue; }
-            Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
+        foreach(Enemy enemy in formation.enemies){
+            foreach (Bullet b in enemy.enemyBullets){
+                if (!b.isBullet) { continue; }
+                Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
+            }
         }
 
         //Rectangles
@@ -72,53 +72,73 @@ class Game
             if (!enemy.isEnemy) { continue; }
             Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
         }
+
         Raylib.EndDrawing();
     }
     private void Update()
     {
-        PlayerInputs();
-        player.Shoot();
+        //Player
+        UpdatePlayer();
 
-        HandleBullets();      
-        formation.Move();
-        EnemyShooting();
+        //Enemy
+        UpdateEnemy();
         
+        //Bullets
+        MoveBullet();
+        BulletCollision();
+        //ScoreManager
+        ScoreManager.Instance.UpdateScoreManager();
 
+        formation.Move();        
         //If all enemies die game resets
         if (formation.enemies.All(enemy => !enemy.isEnemy)) { GameReset(); }
     }
-    void PlayerInputs()
+    void UpdatePlayer()
     {
         player.KeyboardInputs();
         shield.KeyboardInputs();
+        player.Shoot();
     }
-    void EnemyShooting()
+    void UpdateEnemy()
     {
-        foreach (Enemy enemy in formation.enemies){
-            if(!enemy.CanShoot()) { return; }
-            Bullet bullet = enemy.CreateBullet();
-            bullet.Reactivate(new(enemy.pos.X+18, enemy.pos.Y+28));
-        }
-    }        
-    void HandleBullets()
-    {
-        foreach (Bullet b in player.playerBullets)
+        foreach(Enemy enemy in formation.enemies)
         {
+            enemy.Shoot();
+        }
+    }
+    void MoveBullet()
+    {
+        //Move player bullets
+        foreach (Bullet b in player.playerBullets){
             b.Move(-1, 0);
-            foreach(Enemy enemy in formation.enemies)
-            {
+        }
+        //Move enemy bullets
+        foreach(Enemy enemy in formation.enemies){
+            foreach (Bullet b in enemy.enemyBullets){
+                b.Move(1, screenHeight);
+            }
+        }
+    }
+    void BulletCollision()
+    {
+        //Check if playerBullets collide with enemies
+        foreach (Bullet b in player.playerBullets){
+            foreach (Enemy enemy in formation.enemies){
                 if (!enemy.isEnemy) { continue; }
+
                 if (b.CheckCollision(enemy.Rect)){
-                    enemy.Die(scoreManager);
+                    enemy.Die();
                     break;
                 }
             }
         }
-        foreach (Bullet b in enemyBullets)
-        {
-            b.Move(1, screenHeight);
-            b.CheckCollision(player.rect);
-            b.CheckCollision(shield.rect);
+      
+        //Check if enemyBullets collide with player
+        foreach (Enemy enemy in formation.enemies){
+            foreach (Bullet b in enemy.enemyBullets){
+                b.CheckCollision(player.rect);
+                b.CheckCollision(shield.rect);
+            }
         }
     }
     void GameReset()
@@ -127,13 +147,14 @@ class Game
         shield.pos = new(770, 775);
         formation.enemies.Clear();
         formation.Formation();
+        ScoreManager.Instance.ResetTotalScore();
         Console.WriteLine("Game reset!");
     }
 }
     
 public class Utils
 {
-    public static float CoolDown(ref float time)
+    public static float Timer(ref float time)
     {
         if(time > 0)
         {
@@ -145,20 +166,44 @@ public class Utils
 
 public class ScoreManager
 {
+    public static readonly ScoreManager Instance = new ScoreManager();
+    
     int totalScore = 0;
-    int addScore = 100;
+
+    float multiplierDuration = 10f;
     float multiplier = 1.0f;
-    public int TotalScore()
+    public void OnEnemyDie()
     {
+        AddScore(100);
+        GrowMultiplier(0.1f);
+        multiplierDuration += 5f;
+    }
+    public void UpdateScoreManager()
+    {
+        Utils.Timer(ref multiplierDuration);
+        if (multiplierDuration <= 0)
+        {
+            ResetMultiplier();
+        }
+    }
+    public float TotalScore()
+    { 
         return totalScore;
     }
-    public void AddScore()
-    {
-        
-        totalScore += addScore; 
+    void AddScore(float addScore){
+        totalScore += (int)(addScore * multiplier); 
     }
-    public float Multiplier() {
-        multiplier += 0.1f;
+    void GrowMultiplier(float amount) {
+        multiplier += amount;
+    }
+    float ResetMultiplier()
+    {
+        multiplier = 1.0f;
         return multiplier;
+    }
+    public float ResetTotalScore()
+    {
+        totalScore = 0;
+        return totalScore;
     }
 }

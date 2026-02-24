@@ -15,8 +15,7 @@ public class Bullet
     public float speed;
     public void Move(int dir, int screenEdge)
     {
-        if (!isBullet)
-            return;
+        if (!isBullet) { return; }
         pos.Y += speed * dir;
         if((dir > 0 && pos.Y >= screenEdge) || (dir < 0 && pos.Y <= screenEdge))
         {
