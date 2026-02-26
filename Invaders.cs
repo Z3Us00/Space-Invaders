@@ -31,11 +31,13 @@ class Game
         pos = new(770, 775),
         size = new(60, 8)
     };
-    EnemyFormation formation = new();
+    EnemyFormation formation;
     public void Run()
     {
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
         Raylib.SetTargetFPS(60);
+
+        formation = new EnemyFormation();
         formation.Formation();
 
         while (!Raylib.WindowShouldClose())
@@ -49,14 +51,16 @@ class Game
     {
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Raylib.BLACK);
+
         //Score
-        Raylib.DrawText(ScoreManager.Instance.TotalScore().ToString(), 1500, 830, 50,Raylib.WHITE);
+        ScoreManager.Instance.DrawScore();
         
         //Bullets
         foreach (Bullet b in player.playerBullets){
             if (!b.isBullet) { continue; }
             Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
         }
+
         foreach(Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
                 if (!b.isBullet) { continue; }
@@ -64,14 +68,17 @@ class Game
             }
         }
 
-        //Rectangles
-        Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);
-        Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
+        //Enemy
+        formation.UpdateTextures();
         foreach (Enemy enemy in formation.enemies)
         {
             if (!enemy.isEnemy) { continue; }
             Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
         }
+
+        //Player
+        Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);
+        Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
 
         Raylib.EndDrawing();
     }
@@ -132,7 +139,6 @@ class Game
                 }
             }
         }
-      
         //Check if enemyBullets collide with player
         foreach (Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
@@ -161,49 +167,5 @@ public class Utils
             time -= 0.1f;
         }
         return time;
-    }
-}
-
-public class ScoreManager
-{
-    public static readonly ScoreManager Instance = new ScoreManager();
-    
-    int totalScore = 0;
-
-    float multiplierDuration = 10f;
-    float multiplier = 1.0f;
-    public void OnEnemyDie()
-    {
-        AddScore(100);
-        GrowMultiplier(0.1f);
-        multiplierDuration += 5f;
-    }
-    public void UpdateScoreManager()
-    {
-        Utils.Timer(ref multiplierDuration);
-        if (multiplierDuration <= 0)
-        {
-            ResetMultiplier();
-        }
-    }
-    public float TotalScore()
-    { 
-        return totalScore;
-    }
-    void AddScore(float addScore){
-        totalScore += (int)(addScore * multiplier); 
-    }
-    void GrowMultiplier(float amount) {
-        multiplier += amount;
-    }
-    float ResetMultiplier()
-    {
-        multiplier = 1.0f;
-        return multiplier;
-    }
-    public float ResetTotalScore()
-    {
-        totalScore = 0;
-        return totalScore;
     }
 }

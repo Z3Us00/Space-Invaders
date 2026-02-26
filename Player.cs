@@ -26,7 +26,6 @@ class Player
             pos.X += speed;}
         if (Raylib.IsKeyDown(KeyboardKey.KEY_A)){
             pos.X -= speed;}
-
         Utils.Timer(ref fireRate);
         if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0){
             PendingList++;
