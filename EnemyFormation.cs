@@ -3,9 +3,7 @@ using Raylib_CsLo;
 class EnemyFormation
 {
     public EnemyFormation() {
-        texture = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\enemy_black.png");
     }
-    Texture texture;
     public List<Enemy> enemies = new List<Enemy>();
 
     int rows = 2;
@@ -15,7 +13,7 @@ class EnemyFormation
     int placeY = 40;
 
     int spaceBetween = 40;
-    int enemySize = 40;
+    int enemySize = 80;
 
     public void Formation()
     {
@@ -26,7 +24,7 @@ class EnemyFormation
             for (int col = 0; col < cols; col++)
             {
                 Vector2 place = new Vector2(placeX, placeY);
-                Enemy e = new Enemy(texture, place);
+                Enemy e = new Enemy();
                 e.pos = place;
                 e.size = new Vector2(enemySize, enemySize);
                 e.Rect = new Rectangle(placeX, placeY, enemySize, enemySize);
@@ -35,13 +33,6 @@ class EnemyFormation
                 placeX += enemySize + spaceBetween;
             }
             placeY += spaceBetween + enemySize;
-        }
-    }
-    public void UpdateTextures()
-    {
-        foreach (Enemy enemy in enemies)
-        {
-            enemy.Draw();
         }
     }
     bool LeftCollision()

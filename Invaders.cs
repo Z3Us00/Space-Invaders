@@ -19,24 +19,41 @@ class Game
 {
     const int screenWidth = 1600;
     const int screenHeight = 900;
-    Player player = new()
-    {
-        speed = 5,
-        pos = new(780, 800),
-        size = new(40, 40)
-    };
-    Player shield = new()
-    {
-        speed = 5,
-        pos = new(770, 775),
-        size = new(60, 8)
-    };
+    Player player;
+    Player shield;
+
+    SpriteRenderer sr;
     EnemyFormation formation;
+
+    Texture player_tex = new();
+    Texture player_bullet = new();
+    Texture enemy_tex = new(); 
+    Texture enemy_bullet = new();
     public void Run()
     {
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
         Raylib.SetTargetFPS(60);
 
+        player_tex = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\player.png");
+        player_bullet = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\playerBullet.png");
+        enemy_tex = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\enemy.png");
+        enemy_bullet = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\enemyBullet.png");
+
+        shield = new()
+        {
+            hp = 50,
+            pos = new(760, 775),
+            size = new(80, 10)
+        };
+        player = new()
+        {
+            hp = 100,
+            pos = new(760, 800),
+            size = new(80, 80)
+        };
+
+        sr = new SpriteRenderer();
+                
         formation = new EnemyFormation();
         formation.Formation();
 
@@ -58,28 +75,33 @@ class Game
         //Bullets
         foreach (Bullet b in player.playerBullets){
             if (!b.isBullet) { continue; }
-            Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
+            sr.Draw(player_bullet, b.pos, b.size);
+            
+            //Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
         }
-
         foreach(Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
                 if (!b.isBullet) { continue; }
-                Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
+                sr.Draw(enemy_bullet, b.pos, b.size);
+
+                //Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
             }
         }
 
         //Enemy
-        formation.UpdateTextures();
-        foreach (Enemy enemy in formation.enemies)
-        {
+
+        foreach (Enemy enemy in formation.enemies) {
             if (!enemy.isEnemy) { continue; }
-            Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
+            sr.Draw(enemy_tex, enemy.pos, enemy.size);
+
+            //Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
         }
 
         //Player
         Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);
-        Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
-
+        sr.Draw(player_tex, player.pos, player.size);
+        
+        //Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
         Raylib.EndDrawing();
     }
     private void Update()
@@ -96,7 +118,6 @@ class Game
         //ScoreManager
         ScoreManager.Instance.UpdateScoreManager();
 
-        formation.Move();        
         //If all enemies die game resets
         if (formation.enemies.All(enemy => !enemy.isEnemy)) { GameReset(); }
     }
@@ -105,10 +126,14 @@ class Game
         player.KeyboardInputs();
         shield.KeyboardInputs();
         player.Shoot();
+
+        player.OutOfBounds(screenHeight, screenWidth);
+        shield.OutOfBounds(screenHeight, screenWidth);
     }
     void UpdateEnemy()
     {
-        foreach(Enemy enemy in formation.enemies)
+        formation.Move();        
+        foreach (Enemy enemy in formation.enemies)
         {
             enemy.Shoot();
         }
@@ -134,7 +159,10 @@ class Game
                 if (!enemy.isEnemy) { continue; }
 
                 if (b.CheckCollision(enemy.Rect)){
-                    enemy.Die();
+                    enemy.TakeDamage(20);
+                    if (enemy.hp >= 0){
+                        enemy.Die();
+                    }
                     break;
                 }
             }

@@ -3,18 +3,6 @@ using System.Numerics;
 
 public class Enemy
 {
-    SpriteRenderer sr;
-    public Enemy(Texture sprite, Vector2 position)
-    {
-        texture = sprite;
-        pos = position;
-        sr = new SpriteRenderer();
-    }
-    public void Draw()
-    {
-        sr.Draw(texture, pos);
-    }
-    Texture texture;
     public Vector2 pos;
     public Vector2 size;
     public Rectangle Rect{
@@ -29,15 +17,21 @@ public class Enemy
     public bool hasFlippedRight = false;
     public bool hasFlippedLeft = true;
 
+    public int hp = 100;
+
     public float speed = 4f;
     float fireRate = 10f;
+    public int TakeDamage(int dmgTaken)
+    {
+        return hp - dmgTaken;
+    }
     public void Shoot()
     {
         if (!isEnemy) { return; }
         if(!CanShoot()) { return; }
 
         Bullet bullet = GetOrCreateBullet();
-        bullet.Reactivate(new(pos.X+18, pos.Y+28));
+        bullet.Reactivate(new(pos.X+37, pos.Y+62));
     }
     public bool CanShoot(){
         Utils.Timer(ref fireRate);
@@ -51,8 +45,8 @@ public class Enemy
     Bullet CreateBullet(){
         return new Bullet
         {
-            pos = pos + new Vector2(18, 0),
-            size = new(4, 12),
+            pos = pos + new Vector2(37, 62),
+            size = new(6, 18),
             speed = 10
         };
     }

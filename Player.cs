@@ -3,8 +3,8 @@ using System;
 using System.Numerics;
 class Player
 {
-    public Vector2 pos = new(780, 800);
-    public Vector2 size = new(40, 40);
+    public Vector2 pos;
+    public Vector2 size;
     public Rectangle rect {
         get { 
             return new Rectangle(pos.Y, pos.X, size.Y, size.X); 
@@ -12,7 +12,9 @@ class Player
     }
     public List<Bullet> playerBullets = new List<Bullet>();
     public bool isActive = true;
+    
     private int PendingList { get; set; }
+    public int hp;
 
     public float speed = 5f;
     private float fireRate;
@@ -30,6 +32,10 @@ class Player
         if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0){
             PendingList++;
             fireRate = 2f;}
+    }
+    public int TakeDamage(int dmgTaken)
+    {
+        return hp - dmgTaken;
     }
     public void Shoot()
     {
@@ -52,7 +58,7 @@ class Player
         return new Bullet
         {
             pos = new(pos.X + offset, pos.Y), 
-            size = new(4, 12),
+            size = new(6, 18),
             speed = 10,
         };
     }
@@ -69,19 +75,37 @@ class Player
     {
         int bulletamount = 1; // Max 3
         float[] offsets = { };
- 
-        if (bulletamount == 1)
-        {
-            return offsets = new float[] { 18 };
-        }
-        else if (bulletamount == 2)
-        {
-            return offsets = new float[] { 12, 24 };
-        }
-        else if (bulletamount == 2)
-        {
-            return offsets = new float[] { 12, 18, 24 };
-        }
+
+        //6 is bullet.size.x
+        float center = (size.X - 6)/2;
+        float left = (size.X - 6) / 3;
+        float right = (size.X - 6) - left;
+        if (bulletamount == 1) { return offsets = new float[] { center }; }
+        else if (bulletamount == 2) { return offsets = new float[] { left, right}; }
+        else if (bulletamount == 3) { return offsets = new float[] { left, center, right}; }
         else { Console.WriteLine("int bulletamount invalid amount in bullet.cs"); return offsets; }
+    }
+    public void OutOfBounds(int screenHeight, int screenWidth)
+    {
+        //Up
+        if (pos.Y < 0)
+        {
+            pos.Y = 0;
+        }
+        //Down
+        if (pos.Y > screenHeight - size.Y)
+        {
+            pos.Y = screenHeight - size.Y;
+        }
+        //Left
+        if (pos.X < 0)
+        {
+            pos.X = 0;
+        }
+        //Right
+        if (pos.X > screenWidth - size.X)
+        {
+            pos.X = screenWidth - size.X;
+        }
     }
 }
