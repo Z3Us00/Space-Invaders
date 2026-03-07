@@ -17,6 +17,8 @@ public class Program
 }
 class Game
 {
+    bool? gameWin = null;
+
     const int screenWidth = 1600;
     const int screenHeight = 900;
     Player player;
@@ -98,7 +100,9 @@ class Game
         }
 
         //Player
-        Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);
+        if (shield.isActive) {
+            Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);
+        }
         sr.Draw(player_tex, player.pos, player.size);
         
         //Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
@@ -118,8 +122,8 @@ class Game
         //ScoreManager
         ScoreManager.Instance.UpdateScoreManager();
 
-        //If all enemies die game resets
-        if (formation.enemies.All(enemy => !enemy.isEnemy)) { GameReset(); }
+        GameState();
+        EndScreen();
     }
     void UpdatePlayer()
     {
@@ -157,32 +161,67 @@ class Game
         foreach (Bullet b in player.playerBullets){
             foreach (Enemy enemy in formation.enemies){
                 if (!enemy.isEnemy) { continue; }
-
                 if (b.CheckCollision(enemy.Rect)){
-                    enemy.TakeDamage(20);
-                    if (enemy.hp >= 0){
-                        enemy.Die();
-                    }
-                    break;
+                    enemy.TakeDamage(50);
+                }
+                if (enemy.hp <= 0) {
+                    enemy.Die();
                 }
             }
         }
         //Check if enemyBullets collide with player
         foreach (Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
-                b.CheckCollision(player.rect);
-                b.CheckCollision(shield.rect);
+                if (b.CheckCollision(shield.rect)){
+                    shield.TakeDamage(25);
+                    if (shield.hp == 0) {
+                        shield.isActive = false;
+                    }
+                }
+                if (b.CheckCollision(player.rect) && !shield.isActive){
+                    player.TakeDamage(25);
+                }
             }
         }
     }
     void GameReset()
     {
-        player.pos = new(780, 800);
-        shield.pos = new(770, 775);
+        gameWin = null;
+
+        player.pos = new(760, 800);
+        player.hp = 100;
+        shield.pos = new(760, 775);
+        shield.hp = 50;
+
         formation.enemies.Clear();
         formation.Formation();
+        
         ScoreManager.Instance.ResetTotalScore();
-        Console.WriteLine("Game reset!");
+    }
+    void GameState()
+    {
+        if(player.hp == 0){
+            gameWin = false;
+        }
+        else if (formation.enemies.All(enemy => !enemy.isEnemy)){
+            gameWin = true;
+        }
+    }
+    void EndScreen()
+    {
+        if (gameWin == null) { return; }
+        if (gameWin == true)
+        {
+        Raylib.DrawText("YOU WIN!", 400, 800, 50, Raylib.LIME);
+        }
+        else if (gameWin == false){
+            Raylib.DrawText("YOU LOSE!", 400, 800, 50, Raylib.LIME);
+        }
+        Raylib.DrawText("Press enter to restart", 400, 800, 10, Raylib.WHITE);
+        ConsoleKeyInfo key = Console.ReadKey(true);
+        if (key.Key == ConsoleKey.Enter){
+            GameReset();
+        }
     }
 }
     

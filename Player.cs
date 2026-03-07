@@ -20,6 +20,7 @@ class Player
     private float fireRate;
     public void KeyboardInputs()
     {
+        if (!isActive) { return; }
         if (Raylib.IsKeyDown(KeyboardKey.KEY_W)){
             pos.Y -= speed;}
         if (Raylib.IsKeyDown(KeyboardKey.KEY_S)){
@@ -31,11 +32,14 @@ class Player
         Utils.Timer(ref fireRate);
         if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0){
             PendingList++;
-            fireRate = 2f;}
+            fireRate = 2f;
+        }
     }
-    public int TakeDamage(int dmgTaken)
-    {
-        return hp - dmgTaken;
+    public int TakeDamage(int dmgTaken) {
+        hp -= dmgTaken;
+        if (hp < 0)
+            hp = 0;
+        return hp;
     }
     public void Shoot()
     {

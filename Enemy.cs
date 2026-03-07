@@ -20,10 +20,10 @@ public class Enemy
     public int hp = 100;
 
     public float speed = 4f;
-    float fireRate = 10f;
+    float fireRate = 20f;
     public int TakeDamage(int dmgTaken)
     {
-        return hp - dmgTaken;
+        return hp -= dmgTaken;
     }
     public void Shoot()
     {
@@ -37,7 +37,7 @@ public class Enemy
         Utils.Timer(ref fireRate);
         if (fireRate <= 0)
         {
-            fireRate = 5f;
+            fireRate = 20;
             return true;
         }
         return false;
@@ -47,7 +47,7 @@ public class Enemy
         {
             pos = pos + new Vector2(37, 62),
             size = new(6, 18),
-            speed = 10
+            speed = 8
         };
     }
     Bullet GetOrCreateBullet()

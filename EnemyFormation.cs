@@ -64,6 +64,7 @@ class EnemyFormation
         {
             if (!enemy.isEnemy) continue;
             enemy.pos.X += enemy.speed;
+            enemy.pos.Y += 0.2f;
             if (RightCollision() && !enemy.hasFlippedRight)
             {
                 enemy.speed *= -1;
