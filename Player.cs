@@ -13,7 +13,7 @@ class Player
     public List<Bullet> playerBullets = new List<Bullet>();
     public bool isActive = true;
     
-    private int PendingList { get; set; }
+    private int PendingBulletsList { get; set; }
     public int hp;
 
     public float speed = 5f;
@@ -29,16 +29,20 @@ class Player
             pos.X += speed;}
         if (Raylib.IsKeyDown(KeyboardKey.KEY_A)){
             pos.X -= speed;}
+        
         Utils.Timer(ref fireRate);
         if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0){
-            PendingList++;
+            PendingBulletsList++;
             fireRate = 2f;
         }
     }
     public int TakeDamage(int dmgTaken) {
         hp -= dmgTaken;
         if (hp < 0)
+        {
             hp = 0;
+            isActive = false;
+        }
         return hp;
     }
     public void Shoot()
@@ -52,8 +56,8 @@ class Player
     }
     bool CanShoot()
     {
-        if(PendingList > 0) {
-            PendingList = 0;
+        if(PendingBulletsList > 0) {
+            PendingBulletsList = 0;
             return true;
         }
         return false;

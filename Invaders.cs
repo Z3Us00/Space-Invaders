@@ -17,10 +17,12 @@ public class Program
 }
 class Game
 {
-    bool? gameWin = null;
+    bool gameWin = false;   
+    bool gameLose = false;  
 
     const int screenWidth = 1600;
     const int screenHeight = 900;
+
     Player player;
     Player shield;
 
@@ -104,8 +106,10 @@ class Game
             Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);
         }
         sr.Draw(player_tex, player.pos, player.size);
-        
+
         //Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
+
+        EndScreen();
         Raylib.EndDrawing();
     }
     private void Update()
@@ -123,7 +127,6 @@ class Game
         ScoreManager.Instance.UpdateScoreManager();
 
         GameState();
-        EndScreen();
     }
     void UpdatePlayer()
     {
@@ -186,10 +189,14 @@ class Game
     }
     void GameReset()
     {
-        gameWin = null;
+        gameWin = false;
+        gameLose = false;
 
+        player.isActive = true;
         player.pos = new(760, 800);
         player.hp = 100;
+
+        shield.isActive = true;
         shield.pos = new(760, 775);
         shield.hp = 50;
 
@@ -201,7 +208,7 @@ class Game
     void GameState()
     {
         if(player.hp == 0){
-            gameWin = false;
+            gameLose = true;
         }
         else if (formation.enemies.All(enemy => !enemy.isEnemy)){
             gameWin = true;
@@ -209,22 +216,33 @@ class Game
     }
     void EndScreen()
     {
-        if (gameWin == null) { return; }
-        if (gameWin == true)
-        {
-        Raylib.DrawText("YOU WIN!", 400, 800, 50, Raylib.LIME);
+        if (gameWin == false && gameLose == false) { return; }
+
+        Color color = Raylib.WHITE;
+        string text = "";
+        int fontSize = 50;
+        
+        string restartText = "Press enter to restart";
+        int restart_fontSize = 10;
+        int restart_textWidth = Raylib.MeasureText(restartText, restart_fontSize);
+
+        if (gameWin){
+            text = "YOU WIN!";
+            color = Raylib.LIME;
         }
-        else if (gameWin == false){
-            Raylib.DrawText("YOU LOSE!", 400, 800, 50, Raylib.LIME);
+        else if (gameLose){
+            text = "YOU LOSE!";
+            color = Raylib.RED;
         }
-        Raylib.DrawText("Press enter to restart", 400, 800, 10, Raylib.WHITE);
-        ConsoleKeyInfo key = Console.ReadKey(true);
-        if (key.Key == ConsoleKey.Enter){
+        int textWidth = Raylib.MeasureText(text, fontSize);
+        Raylib.DrawText(text, (screenWidth - textWidth) /2, 400, fontSize, color);
+        
+        Raylib.DrawText(restartText,(screenWidth-restart_textWidth)/2, 450, restart_fontSize, Raylib.WHITE);
+        if (Raylib.IsKeyPressed(KeyboardKey.KEY_ENTER)){
             GameReset();
         }
     }
 }
-    
 public class Utils
 {
     public static float Timer(ref float time)
