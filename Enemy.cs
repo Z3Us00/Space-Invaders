@@ -1,6 +1,6 @@
 ﻿using Raylib_CsLo;
 using System.Numerics;
-
+///
 public class Enemy
 {
     public Vector2 pos;
@@ -25,14 +25,13 @@ public class Enemy
     {
         return hp -= dmgTaken;
     }
-    public void Shoot()
+    /*public void Shoot()
     {
         if (!isEnemy) { return; }
         if(!CanShoot()) { return; }
-
         Bullet bullet = GetOrCreateBullet();
-        bullet.Reactivate(new(pos.X+37, pos.Y+62));
-    }
+        bullet.Reactivate(new Vector2(pos.X, pos.Y), offset);
+    }*/
     public bool CanShoot(){
         Utils.Timer(ref fireRate);
         if (fireRate <= 0)
@@ -41,24 +40,6 @@ public class Enemy
             return true;
         }
         return false;
-    }
-    Bullet CreateBullet(){
-        return new Bullet
-        {
-            pos = pos + new Vector2(37, 62),
-            size = new(6, 18),
-            speed = 8
-        };
-    }
-    Bullet GetOrCreateBullet()
-    {
-        Bullet bullet = enemyBullets.FirstOrDefault(bullet => !bullet.isBullet);
-        if (bullet == null)
-        {
-            bullet = CreateBullet();
-            enemyBullets.Add(bullet);
-        }
-        return bullet;
     }
     public void Die()
     {

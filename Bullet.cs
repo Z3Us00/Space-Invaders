@@ -1,5 +1,6 @@
 ﻿using Raylib_CsLo;
 using System;
+using System.Net.Http.Headers;
 using System.Numerics;
 using System.Reflection.Metadata.Ecma335;
 
@@ -7,12 +8,11 @@ public class Bullet
 {
     public Vector2 pos;
     public Vector2 size;
-    public Vector2 direction;
     public Rectangle rect{
         get { return new Rectangle(pos.Y, pos.X, size.Y, size.X); }   
     }
     public bool isBullet = true;
-    public float speed;
+    public float speed = 10;
     public void Move(int dir, int screenEdge)
     {
         if (!isBullet) { return; }

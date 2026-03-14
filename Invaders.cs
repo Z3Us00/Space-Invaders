@@ -80,7 +80,6 @@ class Game
         foreach (Bullet b in player.playerBullets){
             if (!b.isBullet) { continue; }
             sr.Draw(player_bullet, b.pos, b.size);
-            
             //Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
         }
         foreach(Enemy enemy in formation.enemies){
@@ -88,12 +87,10 @@ class Game
                 if (!b.isBullet) { continue; }
                 sr.Draw(enemy_bullet, b.pos, b.size);
 
-                //Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
+                Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
             }
         }
-
         //Enemy
-
         foreach (Enemy enemy in formation.enemies) {
             if (!enemy.isEnemy) { continue; }
             sr.Draw(enemy_tex, enemy.pos, enemy.size);
@@ -132,7 +129,13 @@ class Game
     {
         player.KeyboardInputs();
         shield.KeyboardInputs();
-        player.Shoot();
+
+        if (!player.CanShoot()) { return; }
+        foreach(float X_offset in GetBulletPositions(6, player.rect))
+        {
+            Bullet bullet = GetOrCreateBullet(player.playerBullets);
+            bullet.Reactivate(new(bullet.pos.X + X_offset, bullet.pos.Y));
+        }
 
         player.OutOfBounds(screenHeight, screenWidth);
         shield.OutOfBounds(screenHeight, screenWidth);
@@ -142,7 +145,7 @@ class Game
         formation.Move();        
         foreach (Enemy enemy in formation.enemies)
         {
-            enemy.Shoot();
+            
         }
     }
     void MoveBullet()
@@ -173,7 +176,7 @@ class Game
             }
         }
         //Check if enemyBullets collide with player
-        foreach (Enemy enemy in formation.enemies){
+        /*foreach (Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
                 if (b.CheckCollision(shield.rect)){
                     shield.TakeDamage(25);
@@ -185,8 +188,39 @@ class Game
                     player.TakeDamage(25);
                 }
             }
-        }
+        }*/
     }
+    float[] GetBulletPositions(float bulletWidth, Rectangle rectangle)
+    {
+        int bulletamount = 1; // Max 3
+        float[] offsets = new float[bulletamount];
+
+        float avaibleWidth = rectangle.width - (bulletamount * bulletWidth);
+        float gapWidth = avaibleWidth / (bulletamount + 1);
+
+        for (int i = 0; i < bulletamount; i++)
+        {
+            offsets[i] = (i + 1) * gapWidth;
+        }
+
+        return offsets;
+    }
+    Bullet GetOrCreateBullet(List<Bullet> list)
+    {
+        Bullet bullet = list.FirstOrDefault(bullet => !bullet.isBullet);
+        if (bullet == null)
+        {
+            bullet = new Bullet
+            {
+                pos = new(player.pos.X, player.pos.Y),
+                size = new(6, 18),
+                speed = 10,
+            };
+            list.Add(bullet);
+        }
+        return bullet;
+    }
+    //game end logic
     void GameReset()
     {
         gameWin = false;

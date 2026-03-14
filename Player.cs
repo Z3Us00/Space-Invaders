@@ -45,53 +45,14 @@ class Player
         }
         return hp;
     }
-    public void Shoot()
-    {
-        if(!CanShoot()) { return; }
-        foreach (float offset in GetBulletPositions())
-        {
-            Bullet bullet = GetOrCreateBullet(offset);
-            bullet.Reactivate(new(pos.X + offset, pos.Y));
-        }
-    }
-    bool CanShoot()
+    public bool CanShoot()
     {
         if(PendingBulletsList > 0) {
             PendingBulletsList = 0;
             return true;
         }
+        Console.WriteLine(PendingBulletsList);
         return false;
-    }
-    Bullet CreateBullet(float offset){
-        return new Bullet
-        {
-            pos = new(pos.X + offset, pos.Y), 
-            size = new(6, 18),
-            speed = 10,
-        };
-    }
-    Bullet GetOrCreateBullet(float pos) {
-        Bullet bullet = playerBullets.FirstOrDefault(bullet => !bullet.isBullet);
-        if(bullet == null)
-        {
-            bullet = CreateBullet(pos);
-            playerBullets.Add(bullet);
-        }
-        return bullet;
-    }
-    float[] GetBulletPositions()
-    {
-        int bulletamount = 1; // Max 3
-        float[] offsets = { };
-
-        //6 is bullet.size.x
-        float center = (size.X - 6)/2;
-        float left = (size.X - 6) / 3;
-        float right = (size.X - 6) - left;
-        if (bulletamount == 1) { return offsets = new float[] { center }; }
-        else if (bulletamount == 2) { return offsets = new float[] { left, right}; }
-        else if (bulletamount == 3) { return offsets = new float[] { left, center, right}; }
-        else { Console.WriteLine("int bulletamount invalid amount in bullet.cs"); return offsets; }
     }
     public void OutOfBounds(int screenHeight, int screenWidth)
     {
