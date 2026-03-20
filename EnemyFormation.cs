@@ -15,19 +15,21 @@ class EnemyFormation
     int spaceBetween = 40;
     int enemySize = 80;
 
-    public void Formation()
-    {
+    float formationSpeed = 4f;
+    /// <summary>
+    /// Creates a formation of enemy objects
+    /// Size is determined by variables:rows, cols.
+    /// </summary>
+    public void Formation() {
         placeY = 40;
-        for (int row = 0; row < rows; row++)
-        {
+        for (int row = 0; row < rows; row++){
             placeX = 0;
-            for (int col = 0; col < cols; col++)
-            {
+            for (int col = 0; col < cols; col++){
                 Vector2 place = new Vector2(placeX, placeY);
                 Enemy e = new Enemy();
                 e.pos = place;
                 e.size = new Vector2(enemySize, enemySize);
-                e.Rect = new Rectangle(placeX, placeY, enemySize, enemySize);
+                e.rect = new Rectangle(placeX, placeY, enemySize, enemySize);
                 enemies.Add(e);
 
                 placeX += enemySize + spaceBetween;
@@ -35,48 +37,32 @@ class EnemyFormation
             placeY += spaceBetween + enemySize;
         }
     }
-    bool LeftCollision()
-    {
-        var leftedge = enemies.Min(enemy => enemy.pos.X);
-        bool collision = false;
+    /// <summary>
+    /// Check if the most left enemy hits the left edge of the screen 
+    /// Check if the most ríght enemy hits the right edge of the screen
+    /// </summary>
+    /// <param name="screenWidth">Screen width, used to check collision</param>
+    /// <returns>true if either edge of the formation hits the screen edges, otherwise false</returns>
+    bool FormationEdgeCollision(float screenWidth) {
+        float leftEdge = enemies.Where(e => e.isActive).Min(e => e.pos.X);
+        float rightEdge = enemies.Where(e => e.isActive).Max(e => e.pos.X+ e.size.X);
 
-        if (leftedge < 0)
-        {
-            placeX = 0;
-            collision = true;
-        }
-        return collision;
+        if (leftEdge < 0) { return true; }
+        else if (rightEdge > screenWidth) { return true; }
+        return false;
     }
-    bool RightCollision()
-    {
-        var rightedsge = enemies.Max(enemy => enemy.pos.X + enemy.size.X);
-        bool collision = false;
-        if (rightedsge > 1600)
-        {
-            placeX = 1600 - enemySize;
-            collision = true;
+    /// <summary>
+    ///Moves the enemy formation
+    ///Changes direction when fomration hits the screen edges.
+    /// </summary>
+    public void Move(){
+        if (FormationEdgeCollision(1600)){
+            formationSpeed *= -1;
         }
-        return collision;
-    }
-    public void Move()
-    {
-        foreach (Enemy enemy in enemies)
-        {
-            if (!enemy.isEnemy) continue;
-            enemy.pos.X += enemy.speed;
+        foreach (Enemy enemy in enemies) {
+            if (!enemy.isActive) { continue; }
+            enemy.pos.X += formationSpeed;
             enemy.pos.Y += 0.2f;
-            if (RightCollision() && !enemy.hasFlippedRight)
-            {
-                enemy.speed *= -1;
-                enemy.hasFlippedRight = true;
-                enemy.hasFlippedLeft = false;
-            }
-            if (LeftCollision() && !enemy.hasFlippedLeft)
-            {
-                enemy.speed *= -1;
-                enemy.hasFlippedRight = false;
-                enemy.hasFlippedLeft = true;
-            }
         }
     }
 }

@@ -8,40 +8,50 @@ public class ScoreManager
     int totalScore = 0;
     float multiplierDuration = 10f;
     float multiplier = 1.0f;
-    public void DrawScore()
-    {
+    /// <summary>
+    /// Writes current total score of the game
+    /// Writes current score multiplier
+    /// </summary>
+    public void DrawScore(){
         Raylib.DrawText(TotalScore().ToString(), 120, 830, 50, Raylib.WHITE);
         Raylib.DrawText(TotalMultiplier().ToString()+"x", 20, 820, 60, Raylib.YELLOW);
     }
-    public void OnEnemyDie()
-    {
+    /// <summary>
+    /// Updates values used to calculate total score
+    /// </summary>
+    /// <remarks>Called on enemy kill</remarks>
+    public void OnEnemyDie(){
         AddScore(100);
         GrowMultiplier(0.1f);
         multiplierDuration += 5f;
     }
-    public void UpdateScoreManager()
-    {
+    /// <summary>
+    /// Resets multiplier when score multiplier runs out.
+    /// </summary>
+    public void UpdateScoreManager() {
         Utils.Timer(ref multiplierDuration);
-        if (multiplierDuration <= 0)
-        {
+        if (multiplierDuration <= 0) {
             ResetMultiplier();
         }
     }
-    public float ResetTotalScore()
-    {
+    /// <summary>
+    /// Resets total score.
+    /// </summary>
+    /// <returns>returns total score after its reset to 0</returns>
+    public void ResetTotalScore(){
         totalScore = 0;
-        return totalScore;
     }
     public float TotalScore() { return totalScore; }
-    float ResetMultiplier()
-    {
+    void ResetMultiplier(){
         multiplier = 1.0f;
-        return multiplier;
     }
-    public double TotalMultiplier()
-    {
+    public double TotalMultiplier(){
         return Math.Round(multiplier, 1);
     }
+    /// <summary>
+    /// Adds multiplied score to total score.
+    /// </summary>
+    /// <param name="addScore">integer that is added to total score</param>
     void AddScore(float addScore)
     {
         totalScore += (int)(addScore * multiplier);

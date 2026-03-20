@@ -18,6 +18,9 @@ class Player
 
     public float speed = 5f;
     private float fireRate;
+    /// <summary>
+    /// Handles player inputs for movment and shooting.
+    /// </summary>
     public void KeyboardInputs()
     {
         if (!isActive) { return; }
@@ -36,44 +39,50 @@ class Player
             fireRate = 2f;
         }
     }
-    public int TakeDamage(int dmgTaken) {
+    /// <summary>
+    /// Reduces player hitpoints by dmgTaken
+    /// </summary>
+    /// <param name="dmgTaken">amount that is substracted from players hp</param>
+    public void TakeDamage(int dmgTaken) {
         hp -= dmgTaken;
-        if (hp < 0)
-        {
+        if (hp < 0){
             hp = 0;
             isActive = false;
         }
-        return hp;
     }
-    public bool CanShoot()
-    {
+    /// <summary>Tells if a bullet can be spawned. </summary>
+    /// <remarks>
+    /// This method is called in the Update() loop in Invaders.cs.
+    /// Pending bullets are incremented in KeyboardInputs.
+    /// </remarks>
+    /// <returns>true if theres a pending bullet, otherwise false</returns>
+    public bool CanShoot(){
         if(PendingBulletsList > 0) {
             PendingBulletsList = 0;
             return true;
         }
-        Console.WriteLine(PendingBulletsList);
         return false;
     }
-    public void OutOfBounds(int screenHeight, int screenWidth)
-    {
+    /// <summary>
+    /// Moves player back when player goes out of screen
+    /// </summary>
+    /// <param name="screenHeight">Used to hold the player on the screen vertically</param>
+    /// <param name="screenWidth">Used to hold the player on the screen horizontally</param>
+    public void OutOfBounds(int screenHeight, int screenWidth){
         //Up
-        if (pos.Y < 0)
-        {
+        if (pos.Y < 0){
             pos.Y = 0;
         }
         //Down
-        if (pos.Y > screenHeight - size.Y)
-        {
+        if (pos.Y > screenHeight - size.Y){
             pos.Y = screenHeight - size.Y;
         }
         //Left
-        if (pos.X < 0)
-        {
+        if (pos.X < 0){
             pos.X = 0;
         }
         //Right
-        if (pos.X > screenWidth - size.X)
-        {
+        if (pos.X > screenWidth - size.X){
             pos.X = screenWidth - size.X;
         }
     }

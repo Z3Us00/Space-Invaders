@@ -1,5 +1,6 @@
 ﻿using Raylib_CsLo;
 using Raylib_CsLo.InternalHelpers;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
@@ -78,21 +79,21 @@ class Game
         
         //Bullets
         foreach (Bullet b in player.playerBullets){
-            if (!b.isBullet) { continue; }
-            sr.Draw(player_bullet, b.pos, b.size);
+            if (!b.isActive) { continue; }
+            sr.Draw(player_bullet, b.pos, Bullet.size);
             //Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
         }
         foreach(Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
-                if (!b.isBullet) { continue; }
-                sr.Draw(enemy_bullet, b.pos, b.size);
+                if (!b.isActive) { continue; }
+                sr.Draw(enemy_bullet, b.pos, Bullet.size);
 
-                Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
+                Raylib.DrawRectangleV(b.pos, Bullet.size, Raylib.RED);
             }
         }
         //Enemy
         foreach (Enemy enemy in formation.enemies) {
-            if (!enemy.isEnemy) { continue; }
+            if (!enemy.isActive) { continue; }
             sr.Draw(enemy_tex, enemy.pos, enemy.size);
 
             //Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
@@ -116,10 +117,11 @@ class Game
 
         //Enemy
         UpdateEnemy();
-        
+
         //Bullets
-        MoveBullet();
-        BulletCollision();
+        MoveBullets();
+        EnemyBulletCollision();
+        PlayerBulletCollision();
         //ScoreManager
         ScoreManager.Instance.UpdateScoreManager();
 
@@ -131,10 +133,10 @@ class Game
         shield.KeyboardInputs();
 
         if (!player.CanShoot()) { return; }
-        foreach(float X_offset in GetBulletPositions(6, player.rect))
+        foreach(float X_offset in GetBulletPositions(1, Bullet.size.X, player.rect.width))
         {
             Bullet bullet = GetOrCreateBullet(player.playerBullets);
-            bullet.Reactivate(new(bullet.pos.X + X_offset, bullet.pos.Y));
+            bullet.Reactivate(new(player.pos.X + X_offset, player.pos.Y));
         }
 
         player.OutOfBounds(screenHeight, screenWidth);
@@ -142,85 +144,102 @@ class Game
     }
     void UpdateEnemy()
     {
-        formation.Move();        
-        foreach (Enemy enemy in formation.enemies)
-        {
-            
+        formation.Move();
+
+        foreach (Enemy enemy in formation.enemies){
+            if (!enemy.CanShoot()|| !enemy.isActive) { continue; }
+            foreach (float X_offset in GetBulletPositions(1, Bullet.size.X, enemy.rect.width)){
+                Bullet bullet = GetOrCreateBullet(enemy.enemyBullets);
+                bullet.Reactivate(new(enemy.pos.X + X_offset, enemy.pos.Y));
+            }
         }
     }
-    void MoveBullet()
-    {
-        //Move player bullets
+    /// <summary>
+    /// Called in the Update() loop
+    /// Checks if players fired bullets hit enemy.
+    /// </summary>
+    void PlayerBulletCollision(){
+        foreach (Bullet b in player.playerBullets)        {
+            foreach (Enemy enemy in formation.enemies){
+                if (!enemy.isActive) { continue; }
+                if (b.CheckCollision(enemy.rect)){
+                    enemy.TakeDamage(100);
+                }
+                if (!enemy.isActive){
+                    ScoreManager.Instance.OnEnemyDie();
+                }
+            }
+        }
+    }
+    /// <summary>
+    /// Called in the Update() loop
+    /// Checks if enemy fired bullets hit shield or player.
+    /// </summary>
+    void EnemyBulletCollision(){
+        foreach (Enemy enemy in formation.enemies){
+            foreach (Bullet b in enemy.enemyBullets){
+                if (b.CheckCollision(shield.rect) && shield.isActive){
+                    shield.TakeDamage(50);
+                }
+                if (b.CheckCollision(player.rect) && !shield.isActive){
+                    player.TakeDamage(25);
+                }
+            }
+        }
+    }
+    /// <summary>
+    /// Called in the Update() loop.
+    /// Move player bullets up and enemies bullets down
+    /// </summary>
+    void MoveBullets(){
         foreach (Bullet b in player.playerBullets){
             b.Move(-1, 0);
         }
-        //Move enemy bullets
         foreach(Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
                 b.Move(1, screenHeight);
             }
         }
     }
-    void BulletCollision()
-    {
-        //Check if playerBullets collide with enemies
-        foreach (Bullet b in player.playerBullets){
-            foreach (Enemy enemy in formation.enemies){
-                if (!enemy.isEnemy) { continue; }
-                if (b.CheckCollision(enemy.Rect)){
-                    enemy.TakeDamage(50);
-                }
-                if (enemy.hp <= 0) {
-                    enemy.Die();
-                }
-            }
-        }
-        //Check if enemyBullets collide with player
-        /*foreach (Enemy enemy in formation.enemies){
-            foreach (Bullet b in enemy.enemyBullets){
-                if (b.CheckCollision(shield.rect)){
-                    shield.TakeDamage(25);
-                    if (shield.hp == 0) {
-                        shield.isActive = false;
-                    }
-                }
-                if (b.CheckCollision(player.rect) && !shield.isActive){
-                    player.TakeDamage(25);
-                }
-            }
-        }*/
-    }
-    float[] GetBulletPositions(float bulletWidth, Rectangle rectangle)
-    {
-        int bulletamount = 1; // Max 3
-        float[] offsets = new float[bulletamount];
+    /// <summary>
+    /// Calculates offsets for the X axis (from the left edge of an entity) for the bullets to be spaced evenly.
+    /// </summary>
+    /// <param name="bulletAmount">Number of offsets returned</param>
+    /// <param name="bulletWidth">Width of a single bullet</param>
+    /// <param name="width">Width of a rectangle</param>
+    /// <returns>An array of offsets to place bullets on the X-axis. Spaced evenly on the width of the rectangle </returns>
+    float[] GetBulletPositions(int bulletAmount, float bulletWidth, float width){
+        float[] offsets = new float[bulletAmount];
 
-        float avaibleWidth = rectangle.width - (bulletamount * bulletWidth);
-        float gapWidth = avaibleWidth / (bulletamount + 1);
+        float avaibleWidth = width - (bulletAmount * bulletWidth);
+        float gapWidth = avaibleWidth / (bulletAmount + 1);
 
-        for (int i = 0; i < bulletamount; i++)
+        for (int i = 0; i < bulletAmount; i++)
         {
             offsets[i] = (i + 1) * gapWidth;
         }
 
         return offsets;
     }
+    /// <summary>
+    /// get's the first inactive bullet or, creates a new bullet if inactive bullet's don't exist in the list and add it to the list
+    /// </summary>
+    /// <param name="list">list of bullet's</param>
+    /// <return> a bullet that is inactive or just created</return>
     Bullet GetOrCreateBullet(List<Bullet> list)
     {
-        Bullet bullet = list.FirstOrDefault(bullet => !bullet.isBullet);
+        Bullet bullet = list.FirstOrDefault(bullet => !bullet.isActive);
         if (bullet == null)
         {
-            bullet = new Bullet
-            {
-                pos = new(player.pos.X, player.pos.Y),
-                size = new(6, 18),
-                speed = 10,
-            };
+            bullet = new Bullet();
             list.Add(bullet);
         }
         return bullet;
     }
-    //game end logic
+     /// <summary>
+     /// Called in EndScreen to restart game.
+     /// Resets all variables to initial values.
+     /// </summary>
     void GameReset()
     {
         gameWin = false;
@@ -239,15 +258,23 @@ class Game
         
         ScoreManager.Instance.ResetTotalScore();
     }
+    /// <summary>
+    /// Called at the end of the Update() -loop.
+    /// Determines if game is won or lost.
+    /// </summary>
     void GameState()
     {
         if(player.hp == 0){
             gameLose = true;
         }
-        else if (formation.enemies.All(enemy => !enemy.isEnemy)){
+        else if (formation.enemies.All(enemy => !enemy.isActive)){
             gameWin = true;
         }
     }
+    /// <summary>
+    /// Called at the end of the game (win or lose)
+    /// Writes text depending on the game state and restarts game.
+    /// </summary>
     void EndScreen()
     {
         if (gameWin == false && gameLose == false) { return; }
@@ -257,7 +284,7 @@ class Game
         int fontSize = 50;
         
         string restartText = "Press enter to restart";
-        int restart_fontSize = 10;
+        int restart_fontSize = 13;
         int restart_textWidth = Raylib.MeasureText(restartText, restart_fontSize);
 
         if (gameWin){
