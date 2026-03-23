@@ -10,8 +10,7 @@ using System.Security.AccessControl;
 using System.Security.Cryptography.X509Certificates;
 public class Program
 {
-    public static void Main(string[] args)
-    {
+    public static void Main(string[] args){
         Game SpaceInvaders = new Game();
         SpaceInvaders.Run();
     }
@@ -81,7 +80,6 @@ class Game
         foreach (Bullet b in player.playerBullets){
             if (!b.isActive) { continue; }
             sr.Draw(player_bullet, b.pos, Bullet.size);
-            //Raylib.DrawRectangleV(b.pos, b.size, Raylib.YELLOW);
         }
         foreach(Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
@@ -95,17 +93,15 @@ class Game
         foreach (Enemy enemy in formation.enemies) {
             if (!enemy.isActive) { continue; }
             sr.Draw(enemy_tex, enemy.pos, enemy.size);
-
-            //Raylib.DrawRectangleV(enemy.pos, enemy.size, Raylib.YELLOW);
         }
 
         //Player
         if (shield.isActive) {
             Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);
         }
-        sr.Draw(player_tex, player.pos, player.size);
-
-        //Raylib.DrawRectangleV(player.pos, player.size, Raylib.DARKBLUE);
+        if (player.isActive) {
+            sr.Draw(player_tex, player.pos, player.size);
+        }
 
         EndScreen();
         Raylib.EndDrawing();

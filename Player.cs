@@ -45,7 +45,7 @@ class Player
     /// <param name="dmgTaken">amount that is substracted from players hp</param>
     public void TakeDamage(int dmgTaken) {
         hp -= dmgTaken;
-        if (hp < 0){
+        if (hp <= 0){
             hp = 0;
             isActive = false;
         }
