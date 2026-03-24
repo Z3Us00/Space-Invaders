@@ -8,15 +8,19 @@ using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Security.AccessControl;
 using System.Security.Cryptography.X509Certificates;
-public class Program
-{
+public class Program{
     public static void Main(string[] args){
         Game SpaceInvaders = new Game();
         SpaceInvaders.Run();
     }
 }
-class Game
-{
+class Game{
+    enum GameState
+    {
+        Start,
+        Play,
+        ScoreScreen
+    }
     bool gameWin = false;   
     bool gameLose = false;  
 
@@ -25,7 +29,6 @@ class Game
 
     Player player;
     Player shield;
-
     SpriteRenderer sr;
     EnemyFormation formation;
 
@@ -55,27 +58,52 @@ class Game
             pos = new(760, 800),
             size = new(80, 80)
         };
-
+       
         sr = new SpriteRenderer();
-                
+        
         formation = new EnemyFormation();
         formation.Formation();
 
-        while (!Raylib.WindowShouldClose())
-        {
-            Update();
-            Draw();
+        while (!Raylib.WindowShouldClose()){
+            GameLoop();
         }
         Raylib.CloseWindow();
     }
-    private void Draw()
-    {
+    GameState state;
+    public void GameLoop(){
+        switch (state){
+            case GameState.Start:
+                UpdateStart();
+                DrawStartScreen();
+            break;
+
+            case GameState.Play:
+                UpdateGame();
+                DrawGame();
+            break;
+
+            case GameState.ScoreScreen:
+                
+            break;
+        }
+    }
+    void UpdateStart(){
+        if (Raylib.IsKeyPressed(KeyboardKey.KEY_ENTER)) {
+            state = GameState.Play;
+        }
+    }
+    void DrawStartScreen(){
+
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Raylib.BLACK);
-
-        //Score
-        ScoreManager.Instance.DrawScore();
+        Raylib.DrawText("SPACE INVADERS", 50, 100, 160, Raylib.BLUE);
+        Raylib.EndDrawing();
+    }
+    void DrawGame(){
+        Raylib.BeginDrawing();
+        Raylib.ClearBackground(Raylib.BLACK);
         
+        ScoreManager.Instance.DrawScore();
         //Bullets
         foreach (Bullet b in player.playerBullets){
             if (!b.isActive) { continue; }
@@ -94,7 +122,6 @@ class Game
             if (!enemy.isActive) { continue; }
             sr.Draw(enemy_tex, enemy.pos, enemy.size);
         }
-
         //Player
         if (shield.isActive) {
             Raylib.DrawRectangleV(shield.pos, shield.size, Raylib.BLUE);
@@ -102,12 +129,10 @@ class Game
         if (player.isActive) {
             sr.Draw(player_tex, player.pos, player.size);
         }
-
         EndScreen();
         Raylib.EndDrawing();
     }
-    private void Update()
-    {
+    private void UpdateGame(){
         //Player
         UpdatePlayer();
 
@@ -120,8 +145,7 @@ class Game
         PlayerBulletCollision();
         //ScoreManager
         ScoreManager.Instance.UpdateScoreManager();
-
-        GameState();
+        GameEnd();
     }
     void UpdatePlayer()
     {
@@ -138,8 +162,7 @@ class Game
         player.OutOfBounds(screenHeight, screenWidth);
         shield.OutOfBounds(screenHeight, screenWidth);
     }
-    void UpdateEnemy()
-    {
+    void UpdateEnemy(){
         formation.Move();
 
         foreach (Enemy enemy in formation.enemies){
@@ -258,7 +281,7 @@ class Game
     /// Called at the end of the Update() -loop.
     /// Determines if game is won or lost.
     /// </summary>
-    void GameState()
+    void GameEnd()
     {
         if(player.hp == 0){
             gameLose = true;
@@ -274,7 +297,6 @@ class Game
     void EndScreen()
     {
         if (gameWin == false && gameLose == false) { return; }
-
         Color color = Raylib.WHITE;
         string text = "";
         int fontSize = 50;
