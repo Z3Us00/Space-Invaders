@@ -1,4 +1,5 @@
 ﻿using Raylib_CsLo;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 public class Program{
     public static void Main(string[] args){
         Game SpaceInvaders = new Game();
@@ -12,7 +13,7 @@ class Game{
         EndScreen
     }
     bool gameWin = false;   
-    bool gameLose = false;  
+    bool gameLose = false;
 
     const int screenWidth = 1600;
     const int screenHeight = 900;
@@ -22,6 +23,15 @@ class Game{
     SpriteRenderer sr;
     EnemyFormation formation;
 
+    Sound enemyDeath = new();
+    Sound enemyHit = new();
+    Sound enemyShoot = new();
+    Sound lose = new();
+    Sound playerHit = new();
+    Sound playerShoot = new();
+    Sound shieldHit = new();
+    Sound win = new();
+
     Texture player_tex = new();
     Texture player_bullet = new();
     Texture enemy_tex = new(); 
@@ -30,7 +40,19 @@ class Game{
     {
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
         Raylib.SetTargetFPS(60);
+        Raylib.InitAudioDevice();
+        string filePath = "C:\\Users\\s2101028\\Documents\\Space-Invaders\\data\\";
+        //Sound
+        enemyDeath = Raylib.LoadSound(filePath + "audio\\enemyDeath.wav");
+        enemyHit = Raylib.LoadSound(filePath + "audio\\enemyHit.wav");
+        enemyShoot = Raylib.LoadSound(filePath + "audio\\enemyShoot.wav");
+        lose = Raylib.LoadSound(filePath + "audio\\loseSound.wav");
+        playerHit = Raylib.LoadSound(filePath + "audio\\playerHit.wav");
+        playerShoot = Raylib.LoadSound(filePath + "audio\\playerShoot.wav");
+        shieldHit = Raylib.LoadSound(filePath + "audio\\shieldHit.wav");
+        win = Raylib.LoadSound(filePath + "audio\\winSound.wav");
 
+        //Texture
         player_tex = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\player.png");
         player_bullet = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\playerBullet.png");
         enemy_tex = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\enemy.png");
@@ -48,15 +70,16 @@ class Game{
             pos = new(760, 800),
             size = new(80, 80)
         };
-       
         sr = new SpriteRenderer();
-        
         formation = new EnemyFormation();
         formation.Formation();
 
         while (!Raylib.WindowShouldClose()){
             GameLoop();
         }
+
+        Raylib.UnloadSound(playerShoot);
+        Raylib.CloseAudioDevice();
         Raylib.CloseWindow();
     }
     GameState state;
@@ -145,10 +168,12 @@ class Game{
     void GameEnd(){
         if (player.hp == 0){
             gameLose = true;
+            Raylib.PlaySound(lose);
             state = GameState.EndScreen;
         }
         if (formation.enemies.All(enemy => !enemy.isActive)){
             gameWin = true;
+            Raylib.PlaySound(win);
             state = GameState.EndScreen;
         }
     }
@@ -198,6 +223,10 @@ class Game{
         shield.KeyboardInputs();
 
         if (!player.CanShoot()) { return; }
+
+        if (!Raylib.IsSoundPlaying(playerShoot)) {
+            Raylib.PlaySound(playerShoot);
+        }
         foreach(float X_offset in GetBulletPositions(1, Bullet.size.X, player.rect.width))
         {
             Bullet bullet = GetOrCreateBullet(player.playerBullets);
@@ -211,7 +240,8 @@ class Game{
         formation.Move();
 
         foreach (Enemy enemy in formation.enemies){
-            if (!enemy.CanShoot()|| !enemy.isActive) { continue; }
+            if (!enemy.CanShoot() || !enemy.isActive) { continue; }
+            Raylib.PlaySound(enemyShoot);
             foreach (float X_offset in GetBulletPositions(1, Bullet.size.X, enemy.rect.width)){
                 Bullet bullet = GetOrCreateBullet(enemy.enemyBullets);
                 bullet.Reactivate(new(enemy.pos.X + X_offset, enemy.pos.Y));
@@ -228,9 +258,11 @@ class Game{
                 if (!enemy.isActive) { continue; }
                 if (b.CheckCollision(enemy.rect)){
                     enemy.TakeDamage(100);
+                    Raylib.PlaySound(enemyDeath);
                 }
                 if (!enemy.isActive){
                     ScoreManager.Instance.OnEnemyDie();
+                    Raylib.PlaySound(enemyDeath);
                 }
             }
         }
@@ -244,9 +276,11 @@ class Game{
             foreach (Bullet b in enemy.enemyBullets){
                 if (b.CheckCollision(shield.rect) && shield.isActive){
                     shield.TakeDamage(50);
+                    Raylib.PlaySound(shieldHit);
                 }
                 if (b.CheckCollision(player.rect) && !shield.isActive){
                     player.TakeDamage(25);
+                    Raylib.PlaySound(playerHit);
                 }
             }
         }
