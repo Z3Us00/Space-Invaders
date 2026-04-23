@@ -1,4 +1,7 @@
 ﻿using Raylib_CsLo;
+using System.Numerics;
+using System.Runtime.InteropServices.Marshalling;
+using System.Security.Cryptography;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 public class Program{
     public static void Main(string[] args){
@@ -7,107 +10,157 @@ public class Program{
     }
 }
 class Game{
-    enum GameState{
-        Start,
-        Play,
-        EndScreen
-    }
-    bool gameWin = false;   
-    bool gameLose = false;
-
     const int screenWidth = 1600;
     const int screenHeight = 900;
 
+    int game_width;
+    int game_height;
+    RenderTexture game_screen;
+
+    //Class
     Player player;
     Player shield;
     SpriteRenderer sr;
     EnemyFormation formation;
 
-    Sound enemyDeath = new();
-    Sound enemyHit = new();
-    Sound enemyShoot = new();
-    Sound lose = new();
-    Sound playerHit = new();
-    Sound playerShoot = new();
-    Sound shieldHit = new();
-    Sound win = new();
+    //Sound
+    Sound enemyDeath;
+    Sound enemyHit;
+    Sound enemyShoot;
+    Sound lose;
+    Sound playerHit;
+    Sound playerShoot;
+    Sound shieldHit;
+    Sound win;
 
-    Texture player_tex = new();
-    Texture player_bullet = new();
-    Texture enemy_tex = new(); 
-    Texture enemy_bullet = new();
-    public void Run()
-    {
-        Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
-        Raylib.SetTargetFPS(60);
-        Raylib.InitAudioDevice();
-        string filePath = "C:\\Users\\s2101028\\Documents\\Space-Invaders\\data\\";
-        //Sound
-        enemyDeath = Raylib.LoadSound(filePath + "audio\\enemyDeath.wav");
-        enemyHit = Raylib.LoadSound(filePath + "audio\\enemyHit.wav");
-        enemyShoot = Raylib.LoadSound(filePath + "audio\\enemyShoot.wav");
-        lose = Raylib.LoadSound(filePath + "audio\\loseSound.wav");
-        playerHit = Raylib.LoadSound(filePath + "audio\\playerHit.wav");
-        playerShoot = Raylib.LoadSound(filePath + "audio\\playerShoot.wav");
-        shieldHit = Raylib.LoadSound(filePath + "audio\\shieldHit.wav");
-        win = Raylib.LoadSound(filePath + "audio\\winSound.wav");
-
-        //Texture
-        player_tex = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\player.png");
-        player_bullet = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\playerBullet.png");
-        enemy_tex = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\enemy.png");
-        enemy_bullet = Raylib.LoadTexture("C:\\Users\\s2101028\\Documents\\Space-Invaders\\bin\\Debug\\net8.0\\data\\images\\enemyBullet.png");
-
-        shield = new()
-        {
-            hp = 50,
-            pos = new(760, 775),
-            size = new(80, 10)
-        };
-        player = new()
-        {
-            hp = 100,
-            pos = new(760, 800),
-            size = new(80, 80)
-        };
-        sr = new SpriteRenderer();
-        formation = new EnemyFormation();
-        formation.Formation();
-
-        while (!Raylib.WindowShouldClose()){
-            GameLoop();
-        }
-
-        Raylib.UnloadSound(playerShoot);
-        Raylib.CloseAudioDevice();
-        Raylib.CloseWindow();
+    //Texture
+    Texture player_tex;
+    Texture player_bullet;
+    Texture enemy_tex; 
+    Texture enemy_bullet;
+    enum GameState{
+        Start,
+        Play,
+        EndScreen
     }
     GameState state;
-    public void GameLoop(){
+    bool stateInitialized = false;
+    public enum InputSystem
+    {
+        keyBoard,
+        Mouse
+    }
+    InputSystem input;
+    
+    bool gameWin = false;
+    bool gameLose = false;
+    public void Run()
+    {
+        Init();
+        while (!Raylib.WindowShouldClose() && (gameWin || gameLose == false)){
+            if (Raylib.IsKeyPressed(KeyboardKey.KEY_F11)){
+                WindowRescale();
+            }
+            GameLoop();
+        }
+        CleanUp();
+        Raylib.CloseWindow();
+    }
+    public void Init()
+    {
+        Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
+        Raylib.SetWindowState(ConfigFlags.FLAG_WINDOW_RESIZABLE);
+        game_width = 480;
+        game_height = 270;
+        game_screen = Raylib.LoadRenderTexture(game_width, game_height);
+        Raylib.SetTextureFilter(game_screen.texture, TextureFilter.TEXTURE_FILTER_BILINEAR);
+        Raylib.SetWindowMinSize(game_width,game_height);
+        Raylib.SetTargetFPS(60);
+        Raylib.InitAudioDevice();
+
+        state = GameState.Start;
+        //Sounds
+        enemyDeath = Raylib.LoadSound("data\\audio\\enemyDeath.wav");
+        enemyHit = Raylib.LoadSound("data\\audio\\enemyHit.wav");
+        enemyShoot = Raylib.LoadSound("data\\audio\\enemyShoot.wav");
+        lose = Raylib.LoadSound("data\\audio\\loseSound.wav");
+        playerHit = Raylib.LoadSound("data\\audio\\playerHit.wav");
+        playerShoot = Raylib.LoadSound("data\\audio\\playerShoot.wav");
+        shieldHit = Raylib.LoadSound("data\\audio\\shieldHit.wav");
+        win = Raylib.LoadSound("data\\audio\\winSound.wav");
+        //Textures
+        player_tex = Raylib.LoadTexture("data\\images\\player.png");
+        player_bullet = Raylib.LoadTexture("data\\images\\playerBullet.png");
+        enemy_tex = Raylib.LoadTexture("data\\images\\enemy.png");
+        enemy_bullet = Raylib.LoadTexture("data\\images\\enemyBullet.png");
+    }
+    void WindowRescale()
+    {
+        Raylib.BeginTextureMode(game_screen);
+        DrawGame();
+
+        Raylib.EndTextureMode();
+
         Raylib.BeginDrawing();
-        Raylib.ClearBackground(Raylib.BLACK);
+        Raylib.ClearBackground(Raylib.DARKGRAY);
+        int draw_width = Raylib.GetScreenWidth();
+        int draw_height = Raylib.GetScreenHeight();
+        float scale = Math.Min((float)draw_width / game_width, (float)draw_height / game_height);
+        
+        Rectangle source = new Rectangle(0.0f, 0.0f,
+                game_screen.texture.width,
+                game_screen.texture.height * -1.0f);
+        
+        Rectangle destination = new Rectangle(
+                (draw_width - (float)game_width * scale) * 0.5f,
+                (draw_height - (float)game_height * scale) * 0.5f,
+                game_width * scale,
+                game_height * scale);
+        
+        Raylib.DrawTexturePro(game_screen.texture,
+                source, destination,
+                new Vector2(0, 0), 0.0f, Raylib.WHITE);
+
+        Raylib.EndDrawing();
+    }
+    public void GameLoop(){
         switch (state){
             case GameState.Start:
                 UpdateStart();
+                
+                Raylib.BeginDrawing();
+                Raylib.ClearBackground(Raylib.BLACK);
                 DrawStartScreen();
+                
+                Raylib.EndDrawing();
             break;
 
             case GameState.Play:
                 UpdateGame();
+                
+                Raylib.BeginDrawing();
+                Raylib.ClearBackground(Raylib.BLACK);
                 DrawGame();
+                
+                Raylib.EndDrawing();
                 break;
 
             case GameState.EndScreen:
                 UpdateEndScreen();
+
+                Raylib.BeginDrawing();
+                Raylib.ClearBackground(Raylib.BLACK);
                 DrawEndScreen();
+                
+                Raylib.EndDrawing();
                 break;
         }
-        Raylib.EndDrawing();
     }
     //Start
     void UpdateStart(){
         if (Raylib.IsKeyDown(KeyboardKey.KEY_ENTER)) 
         {
+            GameReset();    
             state = GameState.Play;
         }
     }
@@ -117,8 +170,6 @@ class Game{
     }
     //Game
     void DrawGame(){
-        Raylib.ClearBackground(Raylib.BLACK);
-        
         ScoreManager.Instance.DrawScore();
         //Bullets
         foreach (Bullet b in player.playerBullets){
@@ -147,17 +198,11 @@ class Game{
         }
     }
     void UpdateGame(){
-        //Player
-        UpdatePlayer();
+        Player();
+        Enemy();
+        Bullets();
+        InputHandler();
 
-        //Enemy
-        UpdateEnemy();
-
-        //Bullets
-        MoveBullets();
-        EnemyBulletCollision();
-        PlayerBulletCollision();
-        //ScoreManager
         ScoreManager.Instance.UpdateScoreManager();
         GameEnd();
     }
@@ -176,11 +221,11 @@ class Game{
             Raylib.PlaySound(win);
             state = GameState.EndScreen;
         }
+        stateInitialized = false;   
     }
     //EndScreen
     void UpdateEndScreen(){
         if (Raylib.IsKeyPressed(KeyboardKey.KEY_ENTER)){
-            GameReset();
             state = GameState.Play;
         }
     }
@@ -216,28 +261,33 @@ class Game{
         //Score text
         Raylib.DrawText(scoreText,(screenWidth-st_Width)/2, 425, stFontSize, Raylib.WHITE);
         }
-
-    void UpdatePlayer()
+    //Helper methods
+    void CleanUp()
     {
-        player.KeyboardInputs();
-        shield.KeyboardInputs();
-
+        Raylib.UnloadSound(enemyDeath);
+        Raylib.UnloadSound(enemyHit);
+        Raylib.UnloadSound(enemyShoot);
+        Raylib.UnloadSound(lose);
+        Raylib.UnloadSound(playerHit);
+        Raylib.UnloadSound(playerShoot);
+        Raylib.UnloadSound(shieldHit);
+        Raylib.UnloadSound(win);
+        Raylib.CloseAudioDevice();
+    }
+    void Player(){
         if (!player.CanShoot()) { return; }
-
         if (!Raylib.IsSoundPlaying(playerShoot)) {
             Raylib.PlaySound(playerShoot);
         }
-        foreach(float X_offset in GetBulletPositions(1, Bullet.size.X, player.rect.width))
-        {
+        foreach(float X_offset in GetBulletPositions(1, Bullet.size.X, player.rect.width)){
             Bullet bullet = GetOrCreateBullet(player.playerBullets);
             bullet.Reactivate(new(player.pos.X + X_offset, player.pos.Y));
         }
-
         player.OutOfBounds(screenHeight, screenWidth);
         shield.OutOfBounds(screenHeight, screenWidth);
     }
-    void UpdateEnemy(){
-        formation.Move();
+    void Enemy(){
+        formation.Move(screenWidth);
 
         foreach (Enemy enemy in formation.enemies){
             if (!enemy.CanShoot() || !enemy.isActive) { continue; }
@@ -248,17 +298,89 @@ class Game{
             }
         }
     }
+    void Bullets()
+    {
+        MoveBullets();
+        PlayerBulletCollision();
+        EnemyBulletCollision();
+    }
+    void InputHandler(){
+        KeyboardKey[] WASDkeys = { KeyboardKey.KEY_W, KeyboardKey.KEY_A, KeyboardKey.KEY_S, KeyboardKey.KEY_D };
+        Vector2 mouseSensitivity = Raylib.GetMouseDelta();
+        foreach (int key in WASDkeys){
+            if (Raylib.IsKeyDown(key)){
+                input = InputSystem.keyBoard;
+            }
+        }
+        if(mouseSensitivity.X > 10 || mouseSensitivity.Y > 10){
+            input = InputSystem.Mouse;
+        } 
+
+        switch (input){
+            case InputSystem.keyBoard:
+                KeyboardInputs();
+                break;
+            case InputSystem.Mouse:
+                MouseMovement();
+                break;
+            default:
+                input = InputSystem.keyBoard;
+                break;
+        }
+    }
     /// <summary>
-    /// Called in the Update() loop
-    /// Checks if players fired bullets hit enemy.
+    /// 
     /// </summary>
+    void KeyboardInputs() {
+        if(!player.isActive) { return; }
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_W)){
+            player.pos.Y -= player.speed;
+            shield.pos.Y -= player.speed;
+        }
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_S))
+        {
+            player.pos.Y += player.speed;
+            shield.pos.Y += player.speed;
+        }
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_D))
+        {
+            player.pos.X += player.speed;
+            shield.pos.X += player.speed;
+        }
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_A))
+        {   
+            player.pos.X -= player.speed;
+            shield.pos.X -= player .speed;
+        }
+        Utils.Timer(ref player.fireRate);
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && player.fireRate <= 0){
+            player.PendingBulletsList++;
+            player.fireRate  = 2f;
+        }
+    }
+    /// <summary>
+    /// 
+    /// </summary>
+    void MouseMovement(){
+        Raylib.DisableCursor();
+
+        float sensitivity = 0.2f;
+        Vector2 mouseDelta = Raylib.GetMouseDelta();
+        Vector2 input = new(
+            mouseDelta.X * sensitivity,
+            mouseDelta.Y * sensitivity);
+        player.pos.X += input.X;
+        player.pos.Y += input.Y;
+        shield.pos.X += input.X;
+        shield.pos.Y += input.Y;
+    }
     void PlayerBulletCollision(){
         foreach (Bullet b in player.playerBullets)        {
             foreach (Enemy enemy in formation.enemies){
                 if (!enemy.isActive) { continue; }
                 if (b.CheckCollision(enemy.rect)){
                     enemy.TakeDamage(100);
-                    Raylib.PlaySound(enemyDeath);
+                    Raylib.PlaySound(enemyHit);
                 }
                 if (!enemy.isActive){
                     ScoreManager.Instance.OnEnemyDie();
@@ -342,17 +464,25 @@ class Game{
         gameWin = false;
         gameLose = false;
 
-        player.isActive = true;
-        player.pos = new(760, 800);
-        player.hp = 100;
+        shield = new()
+        {
+            hp = 50,
+            pos = new(screenWidth * 0.475f, screenHeight * 0.84f),
+            size = new(screenWidth * 0.05f, screenHeight * 0.011f),
+            isActive = true,
+        };
+        player = new()
+        {
+            hp = 100,
+            pos = new(screenWidth * 0.475f, screenHeight * 0.88f),
+            size = new(screenWidth * 0.05f, screenHeight * 0.088f),
+            isActive = true
+        };
+        sr = new SpriteRenderer();
 
-        shield.isActive = true;
-        shield.pos = new(760, 775);
-        shield.hp = 50;
-
+        formation = new EnemyFormation();
         formation.enemies.Clear();
         formation.Formation();
-        
         ScoreManager.Instance.ResetTotalScore();
     }
 }

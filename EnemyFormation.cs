@@ -54,9 +54,10 @@ class EnemyFormation
     /// <summary>
     ///Moves the enemy formation
     ///Changes direction when fomration hits the screen edges.
+    ///<param name="screenWidth">screens right edge</param>
     /// </summary>
-    public void Move(){
-        if (FormationEdgeCollision(1600)){
+    public void Move(float screenWidth){
+        if (FormationEdgeCollision(screenWidth)){
             formationSpeed *= -1;
         }
         foreach (Enemy enemy in enemies) {

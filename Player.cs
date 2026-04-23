@@ -13,32 +13,11 @@ class Player
     public List<Bullet> playerBullets = new List<Bullet>();
     public bool isActive = true;
     
-    private int PendingBulletsList { get; set; }
+    public int PendingBulletsList { get; set; }
     public int hp;
 
     public float speed = 5f;
-    private float fireRate;
-    /// <summary>
-    /// Handles player inputs for movment and shooting.
-    /// </summary>
-    public void KeyboardInputs()
-    {
-        if (!isActive) { return; }
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_W)){
-            pos.Y -= speed;}
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_S)){
-            pos.Y += speed;}
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_D)){
-            pos.X += speed;}
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_A)){
-            pos.X -= speed;}
-        
-        Utils.Timer(ref fireRate);
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && fireRate <= 0){
-            PendingBulletsList++;
-            fireRate = 2f;
-        }
-    }
+    public float fireRate = 5f;
     /// <summary>
     /// Reduces player hitpoints by dmgTaken
     /// </summary>

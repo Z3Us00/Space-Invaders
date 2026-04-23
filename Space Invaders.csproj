@@ -11,14 +11,38 @@
 
   <ItemGroup>
     <None Remove="data\audio\enemyDeath.wav" />
+    <None Remove="data\audio\enemyHit.wav" />
+    <None Remove="data\audio\enemyShoot.wav" />
+    <None Remove="data\audio\loseSound.wav" />
+    <None Remove="data\audio\playerHit.wav" />
     <None Remove="data\audio\playerShoot.wav" />
+    <None Remove="data\audio\shieldHit.wav" />
+    <None Remove="data\audio\winSound.wav" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="data\audio\enemyDeath.wav">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="data\audio\enemyHit.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="data\audio\enemyShoot.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="data\audio\loseSound.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="data\audio\playerHit.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="data\audio\playerShoot.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="data\audio\shieldHit.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="data\audio\winSound.wav">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
