@@ -19,7 +19,6 @@ public class Enemy
 
     public int hp = 100;
 
-    public float speed = 4f;
     float fireRate = 20f;
     /// <summary>
     /// Reduce enemy hitpoints by dmgTaken

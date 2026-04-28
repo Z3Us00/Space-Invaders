@@ -9,13 +9,13 @@ class EnemyFormation
     int rows = 2;
     int cols = 2;
 
-    int placeX = 0;
-    int placeY = 40;
+    public float placeY;
+    public float placeX;
 
-    int spaceBetween = 40;
-    int enemySize = 80;
+    public float spaceBetween;
+    public float enemySize;
 
-    float formationSpeed = 4f;
+    public float formationSpeed;
     /// <summary>
     /// Creates a formation of enemy objects
     /// Size is determined by variables:rows, cols.
@@ -23,7 +23,7 @@ class EnemyFormation
     public void Formation() {
         placeY = 40;
         for (int row = 0; row < rows; row++){
-            placeX = 0;
+            placeX = 1;
             for (int col = 0; col < cols; col++){
                 Vector2 place = new Vector2(placeX, placeY);
                 Enemy e = new Enemy();
@@ -31,10 +31,9 @@ class EnemyFormation
                 e.size = new Vector2(enemySize, enemySize);
                 e.rect = new Rectangle(placeX, placeY, enemySize, enemySize);
                 enemies.Add(e);
-
                 placeX += enemySize + spaceBetween;
             }
-            placeY += spaceBetween + enemySize;
+            placeY += enemySize + spaceBetween;
         }
     }
     /// <summary>
@@ -63,7 +62,7 @@ class EnemyFormation
         foreach (Enemy enemy in enemies) {
             if (!enemy.isActive) { continue; }
             enemy.pos.X += formationSpeed;
-            enemy.pos.Y += 0.2f;
+            enemy.pos.Y += (screenWidth * 0.0001f);
         }
     }
 }

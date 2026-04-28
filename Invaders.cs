@@ -10,14 +10,14 @@ public class Program{
     }
 }
 class Game{
-    const int screenWidth = 1600;
-    const int screenHeight = 900;
+    const int screenWidth = 800;
+    const int screenHeight = 450;
 
     int game_width;
     int game_height;
     RenderTexture game_screen;
+    float resize = MathF.Min(screenWidth / 1600f, screenHeight/ 900f);
 
-    //Class
     Player player;
     Player shield;
     SpriteRenderer sr;
@@ -44,7 +44,6 @@ class Game{
         EndScreen
     }
     GameState state;
-    bool stateInitialized = false;
     public enum InputSystem
     {
         keyBoard,
@@ -57,7 +56,7 @@ class Game{
     public void Run()
     {
         Init();
-        while (!Raylib.WindowShouldClose() && (gameWin || gameLose == false)){
+        while (!Raylib.WindowShouldClose()){
             if (Raylib.IsKeyPressed(KeyboardKey.KEY_F11)){
                 WindowRescale();
             }
@@ -126,7 +125,7 @@ class Game{
     public void GameLoop(){
         switch (state){
             case GameState.Start:
-                UpdateStart();
+                UpdateGameState();
                 
                 Raylib.BeginDrawing();
                 Raylib.ClearBackground(Raylib.BLACK);
@@ -146,7 +145,7 @@ class Game{
                 break;
 
             case GameState.EndScreen:
-                UpdateEndScreen();
+                UpdateGameState();
 
                 Raylib.BeginDrawing();
                 Raylib.ClearBackground(Raylib.BLACK);
@@ -156,17 +155,27 @@ class Game{
                 break;
         }
     }
-    //Start
-    void UpdateStart(){
+    /// <summary>
+    /// Resets game and starts the main loop of the game
+    /// </summary>
+    void UpdateGameState(){
         if (Raylib.IsKeyDown(KeyboardKey.KEY_ENTER)) 
         {
-            GameReset();    
+            GameReset();
             state = GameState.Play;
         }
     }
     void DrawStartScreen(){
-        Raylib.DrawText("SPACE INVADERS", 50, 100, 160, Raylib.BLUE);
-        Raylib.DrawText("Press enter to start.",670, 300, 20, Raylib.GRAY);
+        float titleFontsize = (160 * resize);
+        float promptFontsize = (20 * resize);
+        Raylib.DrawText("SPACE INVADERS", 
+            screenHeight * 0.055f, 
+            screenWidth * 0.0625f, 
+            titleFontsize, Raylib.BLUE);
+        Raylib.DrawText("Press enter to start.",
+            screenHeight * 0.74f, 
+            screenWidth * 0.18f, 
+            promptFontsize, Raylib.GRAY);
     }
     //Game
     void DrawGame(){
@@ -174,14 +183,14 @@ class Game{
         //Bullets
         foreach (Bullet b in player.playerBullets){
             if (!b.isActive) { continue; }
-            sr.Draw(player_bullet, b.pos, Bullet.size);
+            sr.Draw(player_bullet, b.pos, b.size);
         }
         foreach(Enemy enemy in formation.enemies){
             foreach (Bullet b in enemy.enemyBullets){
                 if (!b.isActive) { continue; }
-                sr.Draw(enemy_bullet, b.pos, Bullet.size);
+                sr.Draw(enemy_bullet, b.pos, b.size);
 
-                Raylib.DrawRectangleV(b.pos, Bullet.size, Raylib.RED);
+                Raylib.DrawRectangleV(b.pos, b.size, Raylib.RED);
             }
         }
         //Enemy
@@ -221,14 +230,7 @@ class Game{
             Raylib.PlaySound(win);
             state = GameState.EndScreen;
         }
-        stateInitialized = false;   
-    }
-    //EndScreen
-    void UpdateEndScreen(){
-        if (Raylib.IsKeyPressed(KeyboardKey.KEY_ENTER)){
-            state = GameState.Play;
-        }
-    }
+    }   
     /// <summary>
     /// Called at the end of the game (win or lose)
     /// Writes text depending on the game state and restarts game.
@@ -239,9 +241,9 @@ class Game{
         string restartText = "Press enter to restart";
         string scoreText = "Final Score:" + ScoreManager.Instance.TotalScore();
 
-        int textFontSize = 80;
-        int rtFontSize = 25;
-        int stFontSize = 25;
+        int text_FontSize = (int)(80 * resize);
+        int restarttext_FontSize = (int)(25 * resize);
+        int scoretext_FontSize = (int)(25 * resize);
         
         if (gameWin){
             text = "You win!";
@@ -251,15 +253,25 @@ class Game{
             text = "You lose!";
             color = Raylib.RED;
         }
-        int textWidth = Raylib.MeasureText(text, textFontSize);
-        int rt_Width = Raylib.MeasureText(restartText, rtFontSize);
-        int st_Width = Raylib.MeasureText(scoreText, stFontSize);
+        int textWidth = Raylib.MeasureText(text, text_FontSize);
+        int rt_Width = Raylib.MeasureText(restartText, restarttext_FontSize);
+        int st_Width = Raylib.MeasureText(scoreText, scoretext_FontSize);
 
-        Raylib.DrawText(text, (screenWidth-textWidth)/2, 300, textFontSize, color);
+        //Game result text
+        Raylib.DrawText(text, 
+            (screenWidth-textWidth)/2, 
+            screenHeight * 0.33f, 
+            text_FontSize, color);
         //Restart text
-        Raylib.DrawText(restartText, (screenWidth-rt_Width)/2, 380, rtFontSize, Raylib.WHITE);    
+        Raylib.DrawText(restartText, 
+            (screenWidth-rt_Width)/2,
+            screenHeight * 0.42f,
+            restarttext_FontSize, Raylib.WHITE);    
         //Score text
-        Raylib.DrawText(scoreText,(screenWidth-st_Width)/2, 425, stFontSize, Raylib.WHITE);
+        Raylib.DrawText(scoreText,
+            (screenWidth-st_Width)/2,
+            screenHeight * 0.47f, 
+            scoretext_FontSize, Raylib.WHITE);
         }
     //Helper methods
     void CleanUp()
@@ -276,10 +288,9 @@ class Game{
     }
     void Player(){
         if (!player.CanShoot()) { return; }
-        if (!Raylib.IsSoundPlaying(playerShoot)) {
-            Raylib.PlaySound(playerShoot);
-        }
-        foreach(float X_offset in GetBulletPositions(1, Bullet.size.X, player.rect.width)){
+        Raylib.PlaySound(playerShoot);
+
+        foreach(float X_offset in GetBulletPositions(1, player.rect.width)){
             Bullet bullet = GetOrCreateBullet(player.playerBullets);
             bullet.Reactivate(new(player.pos.X + X_offset, player.pos.Y));
         }
@@ -292,7 +303,7 @@ class Game{
         foreach (Enemy enemy in formation.enemies){
             if (!enemy.CanShoot() || !enemy.isActive) { continue; }
             Raylib.PlaySound(enemyShoot);
-            foreach (float X_offset in GetBulletPositions(1, Bullet.size.X, enemy.rect.width)){
+            foreach (float X_offset in GetBulletPositions(1, enemy.rect.width)){
                 Bullet bullet = GetOrCreateBullet(enemy.enemyBullets);
                 bullet.Reactivate(new(enemy.pos.X + X_offset, enemy.pos.Y));
             }
@@ -385,6 +396,7 @@ class Game{
                 if (!enemy.isActive){
                     ScoreManager.Instance.OnEnemyDie();
                     Raylib.PlaySound(enemyDeath);
+                    enemy.pos = new Vector2(9999, 9999);
                 }
             }
         }
@@ -399,8 +411,10 @@ class Game{
                 if (b.CheckCollision(shield.rect) && shield.isActive){
                     shield.TakeDamage(50);
                     Raylib.PlaySound(shieldHit);
+                    shield.pos = new Vector2(9999, 9999);
+
                 }
-                if (b.CheckCollision(player.rect) && !shield.isActive){
+                else if (b.CheckCollision(player.rect) && !shield.isActive){
                     player.TakeDamage(25);
                     Raylib.PlaySound(playerHit);
                 }
@@ -425,12 +439,12 @@ class Game{
     /// Calculates offsets for the X axis (from the left edge of an entity) for the bullets to be spaced evenly.
     /// </summary>
     /// <param name="bulletAmount">Number of offsets returned</param>
-    /// <param name="bulletWidth">Width of a single bullet</param>
     /// <param name="width">Width of a rectangle</param>
     /// <returns>An array of offsets to place bullets on the X-axis. Spaced evenly on the width of the rectangle </returns>
-    float[] GetBulletPositions(int bulletAmount, float bulletWidth, float width){
+    float[] GetBulletPositions(int bulletAmount, float width){
         float[] offsets = new float[bulletAmount];
 
+        float bulletWidth = Bullet.GetBulletWidth(screenWidth);
         float avaibleWidth = width - (bulletAmount * bulletWidth);
         float gapWidth = avaibleWidth / (bulletAmount + 1);
 
@@ -451,7 +465,11 @@ class Game{
         Bullet bullet = list.FirstOrDefault(bullet => !bullet.isActive);
         if (bullet == null)
         {
-            bullet = new Bullet();
+            bullet = new Bullet()
+            {
+                size = new(screenHeight * 0.01f, Bullet.GetBulletWidth(screenWidth)),
+                speed = screenHeight * 0.011f,
+            };
             list.Add(bullet);
         }
         return bullet;
@@ -469,6 +487,7 @@ class Game{
             hp = 50,
             pos = new(screenWidth * 0.475f, screenHeight * 0.84f),
             size = new(screenWidth * 0.05f, screenHeight * 0.011f),
+            speed = screenWidth * 0.004f,
             isActive = true,
         };
         player = new()
@@ -476,14 +495,23 @@ class Game{
             hp = 100,
             pos = new(screenWidth * 0.475f, screenHeight * 0.88f),
             size = new(screenWidth * 0.05f, screenHeight * 0.088f),
+            speed = screenWidth * 0.004f,
             isActive = true
         };
-        sr = new SpriteRenderer();
-
-        formation = new EnemyFormation();
-        formation.enemies.Clear();
+        formation = new()
+        {
+            placeX = 0,
+            placeY = screenHeight * 0.044f,
+            spaceBetween = screenHeight * 0.044f,
+            enemySize = screenWidth * 0.05f,
+            formationSpeed = screenWidth * 0.002f
+        };
         formation.Formation();
+
+        sr = new();
+
         ScoreManager.Instance.ResetTotalScore();
+        ScoreManager.Instance.ResetMultiplier();
     }
 }
 public class Utils{

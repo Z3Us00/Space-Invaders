@@ -42,9 +42,17 @@ public class ScoreManager
         totalScore = 0;
     }
     public float TotalScore() { return totalScore; }
-    void ResetMultiplier(){
+    /// <summary>
+    /// Resets score multiplier
+    /// Called on GameReset
+    /// </summary>
+    public void ResetMultiplier(){
         multiplier = 1.0f;
     }
+    /// <summary>
+    /// Rounds the multiplier to be drawn on screen
+    /// </summary>
+    /// <returns>Rounded multiplier</returns>
     public double TotalMultiplier(){
         return Math.Round(multiplier, 1);
     }

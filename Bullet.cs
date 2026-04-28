@@ -6,12 +6,12 @@ using System.Numerics;
 public class Bullet
 {
     public Vector2 pos;
-    static public Vector2 size = new(6,18);
+    public Vector2 size;
     public Rectangle rect{
         get { return new Rectangle(pos.Y, pos.X, size.Y, size.X); }   
     }
     public bool isActive = true;
-    float speed = 10;
+    public float speed;
     /// <summary>
     /// Move a bullet vertically and disable it offscreen
     /// </summary>
@@ -48,6 +48,10 @@ public class Bullet
     {
         this.pos = startpos;
         this.isActive = true;
+    }
+    public static float GetBulletWidth(float screenWidth)
+    {
+        return screenWidth * 0.00375f;
     }
 }
 
