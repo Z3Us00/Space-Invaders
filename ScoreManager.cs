@@ -9,12 +9,14 @@ public class ScoreManager
     float multiplierDuration = 10f;
     float multiplier = 1.0f;
     /// <summary>
-    /// Writes current total score of the game
-    /// Writes current score multiplier
+    /// Writes current total multiplier and total score.
+    ///<param name="screenWidth">screen width for scaling text pos</param>
+    ///<param name="screenWidth">screen hegiht for scaling text pos</param>
     /// </summary>
-    public void DrawScore(){
-        Raylib.DrawText(TotalScore().ToString(), 120, 830, 50, Raylib.WHITE);
-        Raylib.DrawText(TotalMultiplier().ToString()+"x", 20, 820, 60, Raylib.YELLOW);
+    public void DrawScore(float screenWidth, float screenHeigh){
+        float ypos = screenHeigh * 0.9f;
+        float xpos = screenWidth * 0.02f;
+        Raylib.DrawText(TotalMultiplier().ToString() +"x:"+ TotalScore().ToString(), xpos, ypos, 60, Raylib.YELLOW);
     }
     /// <summary>
     /// Updates values used to calculate total score

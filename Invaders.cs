@@ -10,12 +10,9 @@ public class Program{
     }
 }
 class Game{
-    const int screenWidth = 800;
-    const int screenHeight = 450;
+    const int screenWidth = 1600;
+    const int screenHeight = 900;
 
-    int game_width;
-    int game_height;
-    RenderTexture game_screen;
     float resize = MathF.Min(screenWidth / 1600f, screenHeight/ 900f);
 
     Player player;
@@ -55,12 +52,15 @@ class Game{
     bool gameLose = false;
     public void Run()
     {
+        Console.WriteLine(Raylib.GetScreenHeight().ToString());
+        Console.WriteLine(Raylib.GetScreenWidth().ToString());
+
         Init();
         while (!Raylib.WindowShouldClose()){
-            if (Raylib.IsKeyPressed(KeyboardKey.KEY_F11)){
-                WindowRescale();
-            }
             GameLoop();
+            if (Raylib.IsKeyPressed(KeyboardKey.KEY_F11)) {
+                Raylib.ToggleFullscreen(); 
+            }
         }
         CleanUp();
         Raylib.CloseWindow();
@@ -68,12 +68,6 @@ class Game{
     public void Init()
     {
         Raylib.InitWindow(screenWidth, screenHeight, "Space invaders");
-        Raylib.SetWindowState(ConfigFlags.FLAG_WINDOW_RESIZABLE);
-        game_width = 480;
-        game_height = 270;
-        game_screen = Raylib.LoadRenderTexture(game_width, game_height);
-        Raylib.SetTextureFilter(game_screen.texture, TextureFilter.TEXTURE_FILTER_BILINEAR);
-        Raylib.SetWindowMinSize(game_width,game_height);
         Raylib.SetTargetFPS(60);
         Raylib.InitAudioDevice();
 
@@ -92,35 +86,8 @@ class Game{
         player_bullet = Raylib.LoadTexture("data\\images\\playerBullet.png");
         enemy_tex = Raylib.LoadTexture("data\\images\\enemy.png");
         enemy_bullet = Raylib.LoadTexture("data\\images\\enemyBullet.png");
-    }
-    void WindowRescale()
-    {
-        Raylib.BeginTextureMode(game_screen);
-        DrawGame();
 
-        Raylib.EndTextureMode();
-
-        Raylib.BeginDrawing();
-        Raylib.ClearBackground(Raylib.DARKGRAY);
-        int draw_width = Raylib.GetScreenWidth();
-        int draw_height = Raylib.GetScreenHeight();
-        float scale = Math.Min((float)draw_width / game_width, (float)draw_height / game_height);
-        
-        Rectangle source = new Rectangle(0.0f, 0.0f,
-                game_screen.texture.width,
-                game_screen.texture.height * -1.0f);
-        
-        Rectangle destination = new Rectangle(
-                (draw_width - (float)game_width * scale) * 0.5f,
-                (draw_height - (float)game_height * scale) * 0.5f,
-                game_width * scale,
-                game_height * scale);
-        
-        Raylib.DrawTexturePro(game_screen.texture,
-                source, destination,
-                new Vector2(0, 0), 0.0f, Raylib.WHITE);
-
-        Raylib.EndDrawing();
+        Raylib.DisableCursor();
     }
     public void GameLoop(){
         switch (state){
@@ -168,18 +135,22 @@ class Game{
     void DrawStartScreen(){
         float titleFontsize = (160 * resize);
         float promptFontsize = (20 * resize);
+        
         Raylib.DrawText("SPACE INVADERS", 
-            screenHeight * 0.055f, 
-            screenWidth * 0.0625f, 
+            screenHeight * 0.055f, screenWidth * 0.0625f, 
             titleFontsize, Raylib.BLUE);
+
         Raylib.DrawText("Press enter to start.",
-            screenHeight * 0.74f, 
-            screenWidth * 0.18f, 
+            screenHeight * 0.74f, screenWidth * 0.18f, 
             promptFontsize, Raylib.GRAY);
+
+        Raylib.DrawText("F11 for fullscreen", 
+            screenWidth * 0.01f, screenHeight * 0.01f, 
+            promptFontsize, Raylib.GRAY );
     }
     //Game
     void DrawGame(){
-        ScoreManager.Instance.DrawScore();
+        ScoreManager.Instance.DrawScore(screenWidth, screenHeight);
         //Bullets
         foreach (Bullet b in player.playerBullets){
             if (!b.isActive) { continue; }
@@ -315,9 +286,13 @@ class Game{
         PlayerBulletCollision();
         EnemyBulletCollision();
     }
+    /// <summary>
+    /// 
+    /// </summary>
     void InputHandler(){
         KeyboardKey[] WASDkeys = { KeyboardKey.KEY_W, KeyboardKey.KEY_A, KeyboardKey.KEY_S, KeyboardKey.KEY_D };
         Vector2 mouseSensitivity = Raylib.GetMouseDelta();
+
         foreach (int key in WASDkeys){
             if (Raylib.IsKeyDown(key)){
                 input = InputSystem.keyBoard;
@@ -330,9 +305,11 @@ class Game{
         switch (input){
             case InputSystem.keyBoard:
                 KeyboardInputs();
+                ShootInput();
                 break;
             case InputSystem.Mouse:
                 MouseMovement();
+                ShootInput();
                 break;
             default:
                 input = InputSystem.keyBoard;
@@ -340,7 +317,7 @@ class Game{
         }
     }
     /// <summary>
-    /// 
+    /// Move the player with WASD. Main input
     /// </summary>
     void KeyboardInputs() {
         if(!player.isActive) { return; }
@@ -363,18 +340,11 @@ class Game{
             player.pos.X -= player.speed;
             shield.pos.X -= player .speed;
         }
-        Utils.Timer(ref player.fireRate);
-        if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && player.fireRate <= 0){
-            player.PendingBulletsList++;
-            player.fireRate  = 2f;
-        }
     }
     /// <summary>
-    /// 
+    /// Moves the player with mouse as alterante movment input
     /// </summary>
     void MouseMovement(){
-        Raylib.DisableCursor();
-
         float sensitivity = 0.2f;
         Vector2 mouseDelta = Raylib.GetMouseDelta();
         Vector2 input = new(
@@ -384,6 +354,17 @@ class Game{
         player.pos.Y += input.Y;
         shield.pos.X += input.X;
         shield.pos.Y += input.Y;
+    }
+    /// <summary>
+    /// queues bullets for player to shoot on button press(SPACE)
+    /// </summary>
+    void ShootInput(){
+        Utils.Timer(ref player.fireRate);
+        if (Raylib.IsKeyDown(KeyboardKey.KEY_SPACE) && player.fireRate <= 0)
+        {
+            player.PendingBulletsList++;
+            player.fireRate = 2f;
+        }
     }
     void PlayerBulletCollision(){
         foreach (Bullet b in player.playerBullets)        {
